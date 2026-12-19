@@ -12,6 +12,9 @@ python -m http.server 8765 --bind 127.0.0.1
 
 rồi mở http://127.0.0.1:8765/index.html.
 
+## Về hình ảnh
+Hình ảnh nhân vật, ma-nơ-canh và bối cảnh trong game do AI tạo (không dùng ảnh người thật làm tham chiếu). Game có một dòng ghi chú này ở màn đầu.
+
 ## Xuất dữ liệu chơi thử
 Mỗi lượt chơi được ghi vào localStorage của trình duyệt (mã lượt ngẫu nhiên, nhóm tuổi, giới tính, thời điểm vào/ra từng bước, lựa chọn, số lỗi, điểm khâu tay, điểm từng khách, bước bỏ dở). Không hỏi tên.
 

@@ -210,3 +210,5 @@ h1 { font-size: 30px; } h2 { font-size: 21px; }
   .the { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .nv, .yeu-cau { animation: none; } }
+
+.ai-tao { font-size: 12px; margin: 10px 0 0; text-align: center; }

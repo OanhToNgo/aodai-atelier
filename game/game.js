@@ -77,6 +77,7 @@
       '<p class="mo">Lắng nghe, đo người, chọn vải, chọn kiểu, may, rồi khâu tay mép tà. Chơi khoảng 10 đến 15 phút.</p>' +
       '<div class="khao-sat">' + nhom("tuoi", NHOM_TUOI, "Nhóm tuổi của bạn") + nhom("gioi", GIOI_TINH, "Giới tính") +
       '<p class="mo">Chỉ để thống kê buổi chơi thử, không hỏi tên. Dữ liệu lưu ngay trên máy này.</p></div>' +
+      '<p class="mo ai-tao">Hình ảnh nhân vật và bối cảnh trong game do AI tạo.</p>' +
       '<div class="hang-nut"><button class="nut" id="bat-dau" disabled>Vào tiệm</button></div>' +
       '<button class="xuat-an" id="xuat-an" title="Xuất dữ liệu chơi thử ra file CSV (phím tắt Ctrl+Shift+E)">Xuất dữ liệu</button>' +
       '</section>');
