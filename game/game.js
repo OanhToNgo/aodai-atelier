@@ -217,8 +217,8 @@
   };
 
   /* ---- Bảng "Yêu cầu của khách" + "Tiêu chí của khách" + "Điều khách không hài lòng" (S04), dùng cho bước 3, 4 ---- */
-  function yeuCauGoc(k) {
-    return '<aside class="yeu-cau yeu-cau-goc" id="bang-khach">' +
+  function yeuCauGoc(k, thuGon) {
+    return '<aside class="yeu-cau yeu-cau-goc' + (thuGon ? ' thu-gon' : '') + '" id="bang-khach">' +
       '<button type="button" class="yc-dau" aria-expanded="false"><span class="yc-ten">Yêu cầu của khách · ' + k.vaiTro + '</span>' +
       '<span class="yc-tom" id="yc-tom"></span><span class="yc-mui" aria-hidden="true">▾</span></button>' +
       '<div class="yc-than"><div class="yc-trai"><div class="the-tu">' +
@@ -337,67 +337,110 @@
     el2.style.borderWidth = vai && vai.day === "dày" ? "6px" : "2px";
   }
 
-  /* ---- Bước 3: Chọn vải (US03) ---- */
+  /* ---- Bước 3: Chọn vải (US03) ----
+     Màn chính (hub): xem vải đã chọn, chọn màu, hoạ tiết. Loại vải chọn ở màn riêng "Tủ vải" (nền là tủ vải), chọn xong quay lại màn chính. */
   man[3] = function () {
-    canhThoVaKhach();
     var k = khach(), don = state.don[state.khachIdx];
-    var choPhep = k.mauChoPhep; // null = được chọn mọi màu
     if (!don.hoaTiet) don.hoaTiet = "tron";
-    if (choPhep && !don.mau) don.mau = choPhep[0];
+    if (k.mauChoPhep && !don.mau) don.mau = k.mauChoPhep[0];
+    if (!don.vai) tuVai(); else hub(null);
+  };
 
-    var n = el('<section class="the">' + yeuCauGoc(k) +
-      '<h2>Chọn vải</h2>' +
-      '<div class="phan-ung" id="phan-ung" aria-live="polite">Chọn vải, màu và hoạ tiết: khách sẽ nhận xét ngay.</div>' +
-      '<div class="chon-bo">' +
-        '<div class="chon-trai">' +
-          '<h4>Loại vải</h4><div class="luoi vai" id="l-vai"></div>' +
-          '<h4>Màu</h4><div class="luoi mau" id="l-mau"></div>' +
-          '<h4>Hoạ tiết</h4><div class="luoi hoa" id="l-hoa"></div>' +
-        '</div>' +
-        '<div class="chon-phai"><div class="mau-vai" id="mau-vai"></div><div class="mo" id="mo-ta-vai">Chưa chọn vải</div></div>' +
-      '</div>' +
-      '<div class="hang-nut"><button class="nut" id="tiep" disabled>Tiếp</button></div></section>');
-    hienThi(n);
-
-    var lVai = n.querySelector("#l-vai"), lMau = n.querySelector("#l-mau"), lHoa = n.querySelector("#l-hoa");
-    lVai.innerHTML = D.vai.map(function (v) {
-      return '<button class="lua" data-id="' + v.id + '"><b>' + v.ten + '</b><span>' + v.day + ' · ' + v.bong + ' · ' + (v.gian ? "co giãn" : "không co giãn") + '</span><em class="nhan-hang">' + nhanTieuChi("vai", v.id, k) + '</em></button>';
+  /* Màn "Tủ vải": giá gỗ có các cuộn vải dựng đứng; chạm một cuộn để xem chi tiết bên dưới, rồi bấm "Chọn vải này" */
+  function tuVai() {
+    canh([]);
+    var k = khach(), don = state.don[state.khachIdx], choPhep = k.mauChoPhep, chon = don.vai || null, mauChon = don.mau || (choPhep ? choPhep[0] : null), mau = tim(D.mau, mauChon);
+    var n = el('<section class="the the-tu-vai">' + yeuCauGoc(k, true) +
+      '<h2>Tủ vải</h2>' +
+      '<div class="tu-go"><div class="ke" id="ke-vai"></div></div>' +
+      '<h4>Màu</h4><div class="luoi mau" id="l-mau"></div>' +
+      '<div class="chi-tiet" id="chi-tiet"></div>' +
+      '<div class="hang-nut">' + (don.vai ? '<button class="nut phu" id="quay-lai">Giữ vải hiện tại</button>' : '') + '<button class="nut" id="chon-vai" disabled>Chọn vải này</button></div></section>');
+    hienThi(n); root.classList.add("rong");
+    var CAO = [92, 100, 86, 96, 90, 98]; // chiều cao các cuộn hơi khác nhau cho tự nhiên
+    n.querySelector("#ke-vai").innerHTML = D.vai.map(function (v, i) {
+      return '<button class="cuon-dung" data-id="' + v.id + '" aria-label="' + v.ten + '" style="height:' + CAO[i % CAO.length] + '%"><span class="cuon-mau" data-v="' + v.id + '"></span></button>';
     }).join("");
-    lMau.innerHTML = D.mau.map(function (m) {
+    n.querySelector("#l-mau").innerHTML = D.mau.map(function (m) {
       var khoa = choPhep && choPhep.indexOf(m.id) < 0;
       return '<button class="o-mau' + (khoa ? ' khoa' : '') + '" data-id="' + m.id + '" style="--c:' + m.hex + '" ' + (khoa ? 'disabled' : '') +
         ' title="' + m.ten + (khoa ? ' (không được chọn)' : '') + '" aria-label="' + m.ten + '"></button>';
     }).join("");
+    function veCuon() { n.querySelectorAll(".cuon-mau").forEach(function (e) { veMau(e, tim(D.vai, e.dataset.v), mau, "tron"); e.style.borderWidth = "0"; e.style.opacity = 1; }); }
+    function xemChiTiet() {
+      veCuon();
+      n.querySelectorAll("#l-mau .o-mau").forEach(function (b) { b.classList.toggle("chon", b.dataset.id === mauChon); });
+      n.querySelectorAll(".cuon-dung").forEach(function (b) { b.classList.toggle("chon", b.dataset.id === chon); });
+      var ct = n.querySelector("#chi-tiet"), v = chon && tim(D.vai, chon);
+      if (!v) { ct.innerHTML = '<p class="mo" style="margin:0">Chạm vào một cuộn vải trên giá để xem.</p>'; n.querySelector("#chon-vai").disabled = true; return; }
+      var tenMau = mau ? mau.ten : "";
+      ct.innerHTML = '<div class="ct-mau" id="ct-mau"></div><div class="ct-chu"><h3>' + v.ten + '</h3>' +
+        '<div class="ct-the"><i>' + v.day + '</i><i>' + v.bong + '</i><i>' + (v.gian ? "co giãn" : "không co giãn") + '</i>' + (tenMau ? '<i>màu ' + tenMau.toLowerCase() + '</i>' : '') + '</div>' +
+        '<div class="nhan-hang">' + nhanTieuChi("vai", v.id, k) + '</div></div>';
+      veMau(ct.querySelector("#ct-mau"), v, mau, "tron"); ct.querySelector("#ct-mau").style.borderWidth = "3px";
+      n.querySelector("#chon-vai").disabled = !(chon && mauChon);
+    }
+    xemChiTiet(); capNhatBang(n, k, don); ganBangKhach(n);
+    n.addEventListener("click", function (e) {
+      if (e.target.closest("#quay-lai")) return hub(null);
+      if (e.target.closest("#chon-vai")) {
+        don.vai = chon; don.mau = mauChon;
+        var pv = phanUngMuc(k, "vai", chon), pm = phanUngMuc(k, "mau", mauChon);   // ưu tiên lời khách chê, rồi lời khen
+        return hub(pv.loai === "loi" ? pv : pm.loai === "loi" ? pm : pv.loai === "khen" ? pv : pm);
+      }
+      var m = e.target.closest("#l-mau .o-mau"); if (m && !m.disabled) { mauChon = m.dataset.id; mau = tim(D.mau, mauChon); xemChiTiet(); return; }
+      var b = e.target.closest(".cuon-dung"); if (!b) return;
+      chon = b.dataset.id; xemChiTiet();
+    });
+  }
+
+  function hub(phanUng) {
+    canhThoVaKhach();
+    var k = khach(), don = state.don[state.khachIdx];
+    var n = el('<section class="the">' + yeuCauGoc(k) +
+      '<h2>Chọn vải</h2>' +
+      '<div class="phan-ung" id="phan-ung" aria-live="polite">Chọn hoạ tiết: khách sẽ nhận xét ngay.</div>' +
+      '<div class="chon-bo">' +
+        '<div class="chon-trai">' +
+          '<h4>Loại vải và màu</h4><button class="lua vai-hien" id="mo-tu"><b id="ten-vai"></b><span id="tt-vai"></span><u>Đổi vải hoặc màu (mở tủ vải)</u></button>' +
+          '<h4>Hoạ tiết</h4><div class="luoi hoa" id="l-hoa"></div>' +
+        '</div>' +
+        '<div class="chon-phai"><div class="mau-vai" id="mau-vai"></div><div class="mo" id="mo-ta-vai"></div></div>' +
+      '</div>' +
+      '<div class="hang-nut"><button class="nut" id="tiep" disabled>Tiếp</button></div></section>');
+    hienThi(n);
+
+    var lHoa = n.querySelector("#l-hoa");
     lHoa.innerHTML = D.hoaTiet.map(function (h) { return '<button class="lua nho" data-id="' + h.id + '">' + h.ten + '<em class="nhan-hang">' + nhanTieuChi("hoa", h.id, k) + '</em></button>'; }).join("");
 
+    function noiPhanUng(p) {
+      var o = n.querySelector("#phan-ung"); o.className = "phan-ung " + p.loai;
+      o.innerHTML = (p.tc ? '<b>' + p.tc + ':</b> ' : '') + p.text;
+    }
     function ve() {
-      n.querySelectorAll("#l-vai .lua").forEach(function (b) { b.classList.toggle("chon", b.dataset.id === don.vai); });
-      n.querySelectorAll("#l-mau .o-mau").forEach(function (b) { b.classList.toggle("chon", b.dataset.id === don.mau); });
       n.querySelectorAll("#l-hoa .lua").forEach(function (b) { b.classList.toggle("chon", b.dataset.id === don.hoaTiet); });
       var vai = tim(D.vai, don.vai), mau = tim(D.mau, don.mau);
+      n.querySelector("#ten-vai").textContent = vai ? vai.ten : "Chưa chọn vải";
+      n.querySelector("#tt-vai").textContent = vai ? vai.day + " · " + vai.bong + " · " + (vai.gian ? "co giãn" : "không co giãn") + (mau ? " · màu " + mau.ten.toLowerCase() : "") : "";
       veMau(n.querySelector("#mau-vai"), vai, mau, don.hoaTiet);
       n.querySelector("#mo-ta-vai").textContent = (vai ? vai.ten : "Chưa chọn vải") + (mau ? " · " + mau.ten : "") +
         (don.hoaTiet && don.hoaTiet !== "tron" ? " · " + tim(D.hoaTiet, don.hoaTiet).ten.toLowerCase() : "");
       n.querySelector("#tiep").disabled = !(don.vai && don.mau);
       capNhatBang(n, k, don);
     }
-    function noiPhanUng(truong, id) {
-      var p = phanUngMuc(k, truong, id), o = n.querySelector("#phan-ung");
-      o.className = "phan-ung " + p.loai;
-      o.innerHTML = (p.tc ? '<b>' + p.tc + ':</b> ' : '') + p.text;
-    }
     ganBangKhach(n);
+    if (phanUng) noiPhanUng(phanUng);
     n.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b || b.disabled || !b.dataset.id) return;
+      var b = e.target.closest("button"); if (!b || b.disabled) return;
+      if (b.id === "mo-tu") return tuVai();
+      if (!b.dataset.id) return;
       var p = b.parentNode.id;
-      if (p === "l-vai") { don.vai = b.dataset.id; noiPhanUng("vai", b.dataset.id); }
-      else if (p === "l-mau") { don.mau = b.dataset.id; noiPhanUng("mau", b.dataset.id); }
-      else if (p === "l-hoa") { don.hoaTiet = b.dataset.id; noiPhanUng("hoa", b.dataset.id); }
+      if (p === "l-hoa") { don.hoaTiet = b.dataset.id; noiPhanUng(phanUngMuc(k, "hoa", b.dataset.id)); }
       ve();
     });
     n.querySelector("#tiep").onclick = function () { di(4); }; // lựa chọn đã lưu trong state.don[khachIdx]
     ve();
-  };
+  }
 
   /* ---- Bước 4: Chọn kiểu (US04) ---- */
   var NHOM_KIEU = [
@@ -492,6 +535,7 @@
      Người chơi đặt từng mũi khâu đúng chỗ bấm/chạm, theo tốc độ của mình (không có nhịp, không giới hạn thời gian).
      Mỗi mũi được so với chấm chỉ dẫn gần nhất chưa khâu; điểm minigame = trung bình độ chính xác các mũi (0..100). */
   var NS = "http://www.w3.org/2000/svg";
+  var CHAM = window.matchMedia && window.matchMedia("(pointer: coarse), (max-width: 700px)").matches; // màn cảm ứng / điện thoại
   function chinhXacMui(lech, K) { // lệch <= datPx: đạt trọn; càng xa càng mất điểm; từ hongPx trở đi: 0
     return Math.max(0, Math.min(1, 1 - (lech - K.datPx) / (K.hongPx - K.datPx)));
   }
@@ -570,8 +614,11 @@
       if (j < 0 || now < t0 + j * K.nhipMs) return;            // chưa có vòng nào hiện ra
       var q = toaDo(e), x = q[0], y = q[1];
       var lechPx = Math.hypot(x - K.diem[j][0], y - K.diem[j][1]), lechMs = now - hen(j);
-      var hong = lechPx >= K.hongPx || khoangCachDenDuong(x, y, K.diem) > K.ngoaiDuongPx;   // bấm lệch xa chấm / ngoài đường chỉ = mũi hỏng
-      var viTri = hong ? 0 : chinhXacMui(lechPx, K), nhip = chamNhip(lechMs), d = (viTri + nhip) / 2;
+      // Trên màn cảm ứng ngón tay không chạm chính xác tới từng px: ngưỡng không được nhỏ hơn mức ngón tay làm được (6 px đạt, 24 px hỏng, tính trên màn hình)
+      var tl = svg.getBoundingClientRect().width / K.anhRong, K2 = K;
+      if (CHAM) K2 = { datPx: Math.max(K.datPx, 6 / tl), hongPx: Math.max(K.hongPx, 24 / tl), ngoaiDuongPx: Math.max(K.ngoaiDuongPx, 28 / tl) };
+      var hong = lechPx >= K2.hongPx || khoangCachDenDuong(x, y, K.diem) > K2.ngoaiDuongPx;   // bấm lệch xa chấm / ngoài đường chỉ = mũi hỏng
+      var viTri = hong ? 0 : chinhXacMui(lechPx, K2), nhip = chamNhip(lechMs), d = (viTri + nhip) / 2;
       kq[j] = { x: Math.round(x), y: Math.round(y), lechPx: Math.round(lechPx), lechMs: Math.round(lechMs), hong: hong, viTri: viTri, nhip: nhip, diem: d };
       // mũi khâu vẽ đúng chỗ đã bấm, xuôi theo đường chỉ: lệch chỗ nào thì xấu ở chỗ đó
       var ang = huongDuong(j), dx = Math.cos(ang) * 22, dy = Math.sin(ang) * 22, mau = hong ? "#7a1f1b" : mauDiem(d);
