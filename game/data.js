@@ -201,10 +201,13 @@ window.DATA = {
     pxMotMm: 17,          /* tỉ lệ của game: 17 px ảnh = 1 mm; khoảng cách giữa hai mũi (~84 px) = khoảng 5 mm, đúng mũi khâu tay ở mép tà. Người chơi thấy đơn vị mm (chưa dùng phân, li: chờ US ngôn ngữ thợ may). */
     datPx: 4,             /* mũi lệch <= 4 px so với chấm gần nhất: đạt trọn điểm */
     hongPx: 28,           /* lệch >= 28 px: mũi này 0 điểm; giữa 4 và 28 px mất điểm dần */
-    nhanMs: 900,          /* trung bình <= 0,9 giây giữa hai mũi: đủ điểm tốc độ */
-    chamMs: 3000,         /* trung bình >= 3 giây giữa hai mũi: 0 điểm tốc độ */
-    trongSoTocDo: 0.25,   /* điểm = độ đều x (0,75 + 0,25 x tốc độ): khâu đều mà chậm tối đa 75, vừa nhanh vừa đều mới đủ 100 */
+    /* Nhịp kiểu audition: vòng tròn thu nhỏ quanh từng chấm, bấm khi vòng khít chấm */
+    nhipMs: 750,          /* hai chấm liên tiếp hiện vòng cách nhau 0,75 giây */
+    vongMs: 1100,         /* vòng thu nhỏ trong 1,1 giây; lúc vòng khít chấm là thời điểm bấm lý tưởng */
+    nhipDatMs: 220,       /* bấm lệch <= 0,22 giây so với lý tưởng: đạt trọn điểm nhịp */
+    nhipLechMs: 650,      /* lệch >= 0,65 giây: 0 điểm nhịp; quá hạn này mà chưa bấm = mũi trượt */
+    trongSoViTri: 0.5,    /* điểm khâu tay = 50% độ thẳng của mũi khâu (vị trí) + 50% nhịp */
     ngoaiDuongPx: 45,     /* bấm cách xa đường chỉ dẫn hơn 45 px: mũi hỏng (0 điểm) */
-    vungChamToiThieuPx: 40 /* vòng chạm quanh mỗi chấm trên màn hình, tối thiểu 40 px */
+    vungChamToiThieuPx: 40 /* (không dùng nữa: bấm ở đâu cũng nhận, mũi tính cho chấm kế tiếp) */
   }
 };

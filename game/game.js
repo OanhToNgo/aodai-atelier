@@ -46,7 +46,7 @@
     if (b === 2) DuLieu.ghi("so_do", idk, 2, { soLanBamTiepSai: state.loiSoDo });
     if (b === 3) DuLieu.ghi("lua_chon", idk, 3, { vai: don.vai, mau: don.mau, hoaTiet: don.hoaTiet });
     if (b === 4) DuLieu.ghi("lua_chon", idk, 4, { co: don.co, tay: don.tay, doOm: don.doOm, doDaiTa: don.doDaiTa, phongCach: don.phongCach });
-    if (b === 6 && don.khauTay) DuLieu.ghi("khau_tay", idk, 6, { diem: don.khauTay.diem, soMuiHong: don.khauTay.soMuiHong, lechTrungBinhPx: don.khauTay.lechTrungBinhPx });
+    if (b === 6 && don.khauTay) DuLieu.ghi("khau_tay", idk, 6, { diem: don.khauTay.diem, viTri: don.khauTay.doChinhXac, nhip: don.khauTay.nhip, soMuiHong: don.khauTay.soMuiHong, lechTrungBinhPx: don.khauTay.lechTrungBinhPx });
     if (b === 7 && don.ketQua) DuLieu.ghi("diem_khach", idk, 7, { tong: don.ketQua.tong, sao: don.ketQua.sao, soLoi: don.ketQua.soLoi, loi: don.ketQua.nhanXet.filter(function (x) { return x.loai === "loi"; }).map(function (x) { return x.ten + " (" + x.tc + ")"; }) });
   }
   function di(buoc) {
@@ -509,82 +509,103 @@
     var K = D.khauTay, don = state.don[state.khachIdx];
     var n = el('<section class="the">' +
       '<h2>Khâu tay mép tà</h2>' +
-      '<p class="mo" id="huong-dan" style="margin:0 0 8px">Bấm hoặc chạm để đặt từng mũi khâu dọc đường chấm đỏ. Mũi khâu nằm đúng chỗ bạn bấm: càng sát chấm, đường khâu càng đều. Khâu nhanh tay mà vẫn đều thì được điểm cao nhất.</p>' +
+      '<p class="mo" id="huong-dan" style="margin:0 0 8px">Vòng tròn sẽ thu nhỏ dần quanh từng chấm đỏ: bấm đúng lúc vòng khít chấm, và bấm thật sát chấm để mũi khâu thẳng hàng. Nhịp đúng và mũi thẳng thì điểm cao.</p>' +
       '<div class="khau-khung"><img src="' + D.anh.khauTay + '" alt="Mép dưới tà áo" draggable="false">' +
         '<svg id="khau-svg" viewBox="0 0 ' + K.anhRong + ' ' + K.anhCao + '"></svg></div>' +
       '<div class="khau-tt"><span id="khau-so">Mũi 0/' + K.soDiem + '</span><span id="khau-nx"></span></div>' +
-      '<div class="hang-nut"><button class="nut an" id="sang-7">Khách thử áo</button></div>' +
+      '<div class="hang-nut"><button class="nut" id="bat-dau-khau">Bắt đầu khâu</button><button class="nut an" id="sang-7">Khách thử áo</button></div>' +
       '</section>');
     hienThi(n); root.classList.add("rong");
 
     var svg = n.querySelector("#khau-svg"), so = n.querySelector("#khau-so");
     function tao(ten, thuoc) { var e = document.createElementNS(NS, ten); for (var a in thuoc) e.setAttribute(a, thuoc[a]); svg.appendChild(e); return e; }
-    function viewW() { return svg.viewBox.baseVal.width; }
-
-    // vòng chạm quanh mỗi chấm: tối thiểu 40px trên màn hình (cập nhật khi đổi cỡ), chấm đỏ ở giữa là chỗ cần bấm
-    var vongCham = K.diem.map(function (p) { return tao("circle", { cx: p[0], cy: p[1], r: 20, fill: "rgba(181,51,46,.06)", stroke: "rgba(181,51,46,.35)", "stroke-width": 2, "stroke-dasharray": "5 4" }); });
-    var chamEl = K.diem.map(function (p) { return tao("circle", { cx: p[0], cy: p[1], r: 8, fill: "rgba(181,51,46,.25)", stroke: "rgba(181,51,46,.8)", "stroke-width": 3 }); });
-    function capNhatCoVong() {
-      var px = svg.getBoundingClientRect().width || 1, rr = Math.max(K.vungChamToiThieuPx, 40) / 2 * viewW() / px;
-      vongCham.forEach(function (c) { c.setAttribute("r", rr); });
-    }
-    capNhatCoVong(); window.addEventListener("resize", capNhatCoVong);
+    var RDOT = 9, RMAX = 70; // bán kính chấm và vòng lớn nhất (đơn vị ảnh)
+    var chamEl = K.diem.map(function (p) { return tao("circle", { cx: p[0], cy: p[1], r: RDOT, fill: "rgba(181,51,46,.28)", stroke: "rgba(181,51,46,.85)", "stroke-width": 3 }); });
     var chi = tao("polyline", { points: "", fill: "none", stroke: "rgba(74,52,38,.55)", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "10 8" });
 
-    var daLay = [], daBam = [], diemChua = [], chay = true, tMui = [];
-    function huongDuong(p) { // góc đường chỉ dẫn quanh chấm p, để vẽ mũi khâu xuôi theo đường
-      var j = K.diem.indexOf(p), a = K.diem[Math.max(0, j - 1)], c = K.diem[Math.min(K.diem.length - 1, j + 1)];
-      return Math.atan2(c[1] - a[1], c[0] - a[0]);
-    }
+    var t0 = 0, chay = false, raf = 0, daBam = [], kq = [], vong = [];   // kq[j]: kết quả mũi j; vong[j]: vòng thu nhỏ của chấm j
+    function hen(j) { return t0 + j * K.nhipMs + K.vongMs; }              // thời điểm lý tưởng để bấm chấm j (vòng khít chấm)
+    function huongDuong(j) { var a = K.diem[Math.max(0, j - 1)], c = K.diem[Math.min(K.diem.length - 1, j + 1)]; return Math.atan2(c[1] - a[1], c[0] - a[0]); }
     function loiNoi(x, y, txt, mau) {
-      var t = tao("text", { x: x, y: y - 26, "text-anchor": "middle", "font-size": 28, "font-weight": 700, fill: mau, stroke: "#fff", "stroke-width": 5, "paint-order": "stroke" });
+      var t = tao("text", { x: x, y: y - 30, "text-anchor": "middle", "font-size": 28, "font-weight": 700, fill: mau, stroke: "#fff", "stroke-width": 5, "paint-order": "stroke" });
       t.textContent = txt; setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 800);
     }
-    function toaDo(e) { // chuyển điểm chạm màn hình sang toạ độ ảnh gốc (đúng cả khi vùng khâu được phóng to trên điện thoại)
+    function toaDo(e) { // điểm chạm màn hình -> toạ độ ảnh gốc (đúng cả khi vùng khâu được phóng to trên điện thoại)
       var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       var q = pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y];
     }
+    function chamNhip(lechMs) { // 1 khi bấm đúng lúc, 0 khi lệch >= nhipLechMs
+      var a = Math.abs(lechMs); return Math.max(0, Math.min(1, 1 - (a - K.nhipDatMs) / (K.nhipLechMs - K.nhipDatMs)));
+    }
+    function mauDiem(d) { return d >= 0.75 ? "#8DAA7B" : d >= 0.45 ? "#e0b84a" : "#B5332E"; }
+    function xong() { return kq.filter(Boolean).length >= K.soDiem; }
+    function chuaXong() { for (var j = 0; j < K.soDiem; j++) if (!kq[j]) return j; return -1; }
+
+    function khung() { // mỗi khung hình: thu nhỏ các vòng, đánh trượt mũi quá hạn
+      if (!chay) return;
+      var now = Date.now();
+      for (var j = 0; j < K.soDiem; j++) {
+        if (kq[j]) { if (vong[j]) { vong[j].remove(); vong[j] = null; } continue; }
+        var sinh = t0 + j * K.nhipMs;
+        if (now < sinh) continue;
+        if (!vong[j]) vong[j] = tao("circle", { cx: K.diem[j][0], cy: K.diem[j][1], fill: "none", stroke: "#B5332E", "stroke-width": 5 });
+        var tien = Math.min(1, (now - sinh) / K.vongMs);
+        vong[j].setAttribute("r", RDOT + (RMAX - RDOT) * (1 - tien));
+        vong[j].setAttribute("stroke-opacity", .35 + .65 * tien);
+        if (now > hen(j) + K.nhipLechMs) { // quá hạn: trượt mũi này
+          kq[j] = { x: K.diem[j][0], y: K.diem[j][1], lechPx: null, lechMs: null, hong: true, viTri: 0, nhip: 0, diem: 0 };
+          chamEl[j].setAttribute("fill", "#B5332E"); chamEl[j].setAttribute("fill-opacity", .7);
+          loiNoi(K.diem[j][0], K.diem[j][1], "Trượt", "#7a1f1b"); capNhat();
+        }
+      }
+      if (xong()) return ketThuc();
+      raf = requestAnimationFrame(khung);
+    }
+    function capNhat() { so.textContent = "Mũi " + kq.filter(Boolean).length + "/" + K.soDiem; }
+
     function bat(e) {
       if (!chay) return;
       e.preventDefault();
-      var q = toaDo(e), x = q[0], y = q[1]; tMui.push(Date.now());
-      // chấm chỉ dẫn gần nhất chưa khâu
-      var gan = -1, lech = Infinity;
-      K.diem.forEach(function (p, j) { if (daLay.indexOf(j) >= 0) return; var d = Math.hypot(x - p[0], y - p[1]); if (d < lech) { lech = d; gan = j; } });
-      var ngoai = khoangCachDenDuong(x, y, K.diem) > K.ngoaiDuongPx;      // bấm ngoài đường chỉ dẫn = mũi hỏng
-      var cx = ngoai ? 0 : chinhXacMui(lech, K);
-      if (!ngoai) daLay.push(gan);
-      var mau = ngoai ? "#7a1f1b" : cx >= 0.85 ? "#8DAA7B" : cx >= 0.5 ? "#e0b84a" : "#B5332E";
-      // mũi khâu vẽ đúng chỗ đã bấm, nghiêng đúng như vị trí đó (xuôi theo đường chỉ dẫn)
-      var ang = huongDuong(K.diem[gan >= 0 ? gan : 0]), dx = Math.cos(ang) * 22, dy = Math.sin(ang) * 22;
+      var now = Date.now(), j = chuaXong();
+      if (j < 0 || now < t0 + j * K.nhipMs) return;            // chưa có vòng nào hiện ra
+      var q = toaDo(e), x = q[0], y = q[1];
+      var lechPx = Math.hypot(x - K.diem[j][0], y - K.diem[j][1]), lechMs = now - hen(j);
+      var hong = lechPx >= K.hongPx || khoangCachDenDuong(x, y, K.diem) > K.ngoaiDuongPx;   // bấm lệch xa chấm / ngoài đường chỉ = mũi hỏng
+      var viTri = hong ? 0 : chinhXacMui(lechPx, K), nhip = chamNhip(lechMs), d = (viTri + nhip) / 2;
+      kq[j] = { x: Math.round(x), y: Math.round(y), lechPx: Math.round(lechPx), lechMs: Math.round(lechMs), hong: hong, viTri: viTri, nhip: nhip, diem: d };
+      // mũi khâu vẽ đúng chỗ đã bấm, xuôi theo đường chỉ: lệch chỗ nào thì xấu ở chỗ đó
+      var ang = huongDuong(j), dx = Math.cos(ang) * 22, dy = Math.sin(ang) * 22, mau = hong ? "#7a1f1b" : mauDiem(d);
       tao("line", { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, stroke: mau, "stroke-width": 9, "stroke-linecap": "round" });
       tao("circle", { cx: x, cy: y, r: 3.5, fill: "#fff" });
-      if (!ngoai && gan >= 0) { chamEl[gan].setAttribute("fill", mau); chamEl[gan].setAttribute("fill-opacity", .5); }
+      chamEl[j].setAttribute("fill", mau); chamEl[j].setAttribute("fill-opacity", .5);
       daBam.push(x.toFixed(1) + "," + y.toFixed(1)); chi.setAttribute("points", daBam.join(" "));
-      diemChua.push({ x: Math.round(x), y: Math.round(y), lechPx: Math.round(lech), hong: ngoai, chinhXac: cx });
-      loiNoi(x, y, ngoai ? "Hỏng" : cx >= 0.85 ? "Đều!" : cx >= 0.5 ? "Hơi lệch" : "Lệch", ngoai ? "#7a1f1b" : cx >= 0.85 ? "#4f7a3c" : cx >= 0.5 ? "#9a7410" : "#8f2623");
-      so.textContent = "Mũi " + diemChua.length + "/" + K.soDiem + (tMui.length > 1 ? " · " + ((tMui[tMui.length - 1] - tMui[0]) / (tMui.length - 1) / 1000).toFixed(1).replace(".", ",") + " giây/mũi" : "");
-      if (diemChua.length >= K.soDiem) ketThuc();
+      var chu = hong ? "Hỏng" : (viTri < 0.5 ? "Lệch" : Math.abs(lechMs) > K.nhipDatMs ? (lechMs < 0 ? "Sớm" : "Trễ") : d >= 0.85 ? "Hoàn hảo!" : "Tốt");
+      loiNoi(x, y, chu, hong ? "#7a1f1b" : d >= 0.75 ? "#4f7a3c" : d >= 0.45 ? "#9a7410" : "#8f2623");
+      capNhat();
     }
     function ketThuc() {
-      chay = false; window.removeEventListener("resize", capNhatCoVong);
-      var tong = 0, hong = 0, lechTong = 0, soCoLech = 0;
-      diemChua.forEach(function (c) { tong += c.chinhXac; if (c.hong) hong++; else { lechTong += c.lechPx; soCoLech++; } });
-      var viTri = tong / K.soDiem * 100;                                          // độ đều: trung bình độ chính xác từng mũi
-      var khoang = (tMui[tMui.length - 1] - tMui[0]) / Math.max(1, tMui.length - 1);   // thời gian trung bình giữa hai mũi (ms)
-      var tocDo = Math.max(0, Math.min(1, 1 - (khoang - K.nhanMs) / (K.chamMs - K.nhanMs))); // 1 = đủ nhanh, 0 = quá chậm
-      var diem = Math.round(viTri * (1 - K.trongSoTocDo + K.trongSoTocDo * tocDo));   // vừa nhanh vừa đều mới đủ điểm
-      var lechMm = soCoLech ? Math.round(lechTong / soCoLech / K.pxMotMm * 10) / 10 : null; // đổi px ảnh sang mm theo tỉ lệ của game
-      don.khauTay = { diem: diem, doChinhXac: Math.round(viTri), tocDo: Math.round(tocDo * 100), khoangMs: Math.round(khoang), soMuiHong: hong, lechTrungBinhPx: soCoLech ? Math.round(lechTong / soCoLech) : null, chiTiet: diemChua };
-      var nhanXet = diem >= K.nguongCong ? "Đường khâu đều và đẹp!" : diem >= K.nguongTru ? "Đường khâu khá ổn, còn vài mũi lệch hoặc hơi chậm." : (viTri < 60 ? "Đường khâu không đều, nhiều mũi lệch khỏi đường chỉ nên mép tà sẽ không phẳng." : "Khâu quá chậm, khách phải chờ lâu.");
+      chay = false; cancelAnimationFrame(raf); vong.forEach(function (v) { if (v) v.remove(); });
+      var tv = 0, tn = 0, hong = 0, lechTong = 0, soCoLech = 0;
+      kq.forEach(function (c) { tv += c.viTri; tn += c.nhip; if (c.hong) hong++; if (c.lechPx !== null) { lechTong += c.lechPx; soCoLech++; } });
+      var viTri = tv / K.soDiem * 100, nhip = tn / K.soDiem * 100;
+      var diem = Math.round(viTri * K.trongSoViTri + nhip * (1 - K.trongSoViTri));      // kết hợp độ thẳng của mũi khâu và nhịp
+      var lechMm = soCoLech ? Math.round(lechTong / soCoLech / K.pxMotMm * 10) / 10 : null;
+      don.khauTay = { diem: diem, doChinhXac: Math.round(viTri), nhip: Math.round(nhip), soMuiHong: hong, lechTrungBinhPx: soCoLech ? Math.round(lechTong / soCoLech) : null, chiTiet: kq };
+      var nhanXet = diem >= K.nguongCong && viTri >= 75 ? "Đường khâu thẳng, đều và đúng nhịp!" :
+        viTri < 60 ? "Đường khâu không đều, nhiều mũi lệch khỏi đường chỉ nên mép tà sẽ không phẳng." :
+        nhip < 60 ? "Mũi khâu khá thẳng nhưng lỡ nhịp nhiều." : "Đường khâu khá ổn, còn vài mũi lệch hoặc lỡ nhịp.";
       n.querySelector("#huong-dan").innerHTML = '<b style="font-size:18px;color:var(--nhan-toi)">Điểm khâu tay: ' + diem + '/100</b> · ' + nhanXet +
-        ' <span class="mo">(độ đều ' + Math.round(viTri) + ', tốc độ ' + Math.round(tocDo * 100) + ' · ' + (khoang / 1000).toFixed(1).replace(".", ",") + ' giây/mũi' + (hong ? ' · ' + hong + ' mũi hỏng' : '') +
+        ' <span class="mo">(độ thẳng ' + Math.round(viTri) + ', nhịp ' + Math.round(nhip) + (hong ? ' · ' + hong + ' mũi hỏng/trượt' : '') +
         (lechMm === null ? '' : ' · lệch trung bình ' + String(lechMm).replace(".", ",") + ' mm') + ')</span>';
       so.textContent = "Đã khâu xong " + K.soDiem + " mũi";
       n.querySelector("#sang-7").classList.remove("an");
     }
+    n.querySelector("#bat-dau-khau").onclick = function () {
+      this.classList.add("an"); n.querySelector("#huong-dan").textContent = "Bấm khi vòng tròn thu nhỏ khít chấm đỏ!";
+      t0 = Date.now() + 700; chay = true; raf = requestAnimationFrame(khung);
+    };
     svg.addEventListener("pointerdown", bat);
-    n.querySelector("#sang-7").onclick = function () { di(7); };
+    n.querySelector("#sang-7").onclick = function () { chay = false; cancelAnimationFrame(raf); di(7); };
   };
 
   /* ---- Chấm điểm (US07): đọc luật trong data.js ---- */
