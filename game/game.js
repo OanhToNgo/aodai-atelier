@@ -1,6 +1,17 @@
 /* Logic game. Nội dung nằm trong data.js. Hình ảnh là ảnh có sẵn trong assets/. */
 (function () {
   "use strict";
+  /* Cấu hình Google Form "Góp ý cho tiệm" (S07). Đổi form thì chỉ sửa ở đây. */
+  var PHIEN_BAN = "2026-12-21";
+  var GOP_Y = {
+    FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfmwhjVLk8UAz3UvmtMI5-hvzPd_e3zP3_wnbFvZq6cKUYnOw/formResponse",
+    TUOI: "entry.43250330",
+    NHO_DUOC: "entry.1731616568",
+    KHO_NHAT: "entry.214326482",
+    KHAC: "entry.1302885769",
+    SO_LIEU: "entry.1753912070",
+    NHOM_TUOI: ["Dưới 11 tuổi", "11 đến 15 tuổi", "16 đến 18 tuổi", "19 đến 30 tuổi", "Trên 30 tuổi"]
+  };
   var D = window.DATA;
   var root = document.getElementById("man-hinh");
   var tienDo = document.getElementById("tien-do");
@@ -801,14 +812,45 @@
       '<div class="tc-bang" style="text-align:left">' + hang + '</div>' +
       '<div class="tong-diem" style="opacity:1;animation:none">Tổng điểm cả ' + D.khach.length + ' khách: <b>' + tong + '/' + toiDa + '</b></div>' +
       '<p>' + xepLoai + '</p>' +
+      '<form class="gop-y" id="gop-y" novalidate><h2>Góp ý cho tiệm</h2>' +
+      '<fieldset><legend>Nhóm tuổi của bạn</legend>' + GOP_Y.NHOM_TUOI.map(function (t, i) {
+        return '<label class="chon-radio"><input type="radio" name="gy-tuoi" value="' + t + '"' + (i === 0 ? ' required' : '') + '><span>' + t + '</span></label>';
+      }).join("") + '</fieldset>' +
+      '<label class="gy-o">Sau khi chơi, bạn nhớ được điều gì về áo dài?<textarea id="gy-nho" rows="3" required></textarea></label>' +
+      '<label class="gy-o">Bước nào khó hoặc khó hiểu nhất với bạn?<textarea id="gy-kho" rows="3" required></textarea></label>' +
+      '<label class="gy-o">Bạn còn muốn góp ý gì cho tiệm? (không bắt buộc)<textarea id="gy-khac" rows="3"></textarea></label>' +
+      '<p class="gy-tb" id="gy-tb" role="status" aria-live="polite"></p>' +
+      '<div class="hang-nut"><button type="button" class="nut phu" id="gy-bo">Bỏ qua</button><button type="submit" class="nut" id="gy-gui">Gửi góp ý</button></div></form>' +
       '<div class="hang-nut"><button class="nut" id="choi-lai">Chơi lại</button></div></section>');
     hienThi(n);
+    var form = n.querySelector("#gop-y"), tb = n.querySelector("#gy-tb"), nutGui = n.querySelector("#gy-gui"), daGui = false;
+    n.querySelector("#gy-bo").onclick = function () { form.style.display = "none"; };
+    [].forEach.call(form.querySelectorAll("textarea"), function (t) { // bàn phím bật lên không che ô đang gõ
+      t.addEventListener("focus", function () { setTimeout(function () { t.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300); });
+    });
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      if (daGui) return;
+      var tuoi = form.querySelector("input[name=gy-tuoi]:checked"), nho = n.querySelector("#gy-nho").value.trim(), kho = n.querySelector("#gy-kho").value.trim();
+      if (!tuoi || !nho || !kho) { tb.className = "gy-tb loi"; tb.textContent = "Bạn chọn nhóm tuổi và điền hai ô đầu giúp tiệm nhé."; return; }
+      var so = { phienBan: PHIEN_BAN, thietBi: window.innerWidth <= 700 ? "điện thoại" : "máy tính", diemKhach: D.khach.map(function (k, i) { return { khach: k.id, diem: state.don[i].ketQua.tong }; }) };
+      var tt = DuLieu.tomTatLuotCuoi(); for (var kk in tt) so[kk] = tt[kk];
+      var body = new URLSearchParams();
+      body.append(GOP_Y.TUOI, tuoi.value); body.append(GOP_Y.NHO_DUOC, nho); body.append(GOP_Y.KHO_NHAT, kho);
+      body.append(GOP_Y.KHAC, n.querySelector("#gy-khac").value.trim()); body.append(GOP_Y.SO_LIEU, JSON.stringify(so));
+      nutGui.disabled = true; tb.className = "gy-tb"; tb.textContent = "Đang gửi…";
+      fetch(GOP_Y.FORM_URL, { method: "POST", mode: "no-cors", body: body }).then(function () {
+        daGui = true; tb.className = "gy-tb ok"; tb.textContent = "Cảm ơn bạn đã góp ý!"; nutGui.textContent = "Đã gửi";
+      }).catch(function () {
+        nutGui.disabled = false; tb.className = "gy-tb loi"; tb.textContent = "Chưa gửi được, thử lại nhé";
+      });
+    };
     n.querySelector("#choi-lai").onclick = function () {
       state.khachIdx = 0; state.buoc = 0; state.loiSoDo = 0; state.don = [{}, {}, {}];
       di(0);
     };
   };
 
-  window.AODAI = { chamDiem: chamDiem, state: state }; // phục vụ kiểm thử trong console
+  window.AODAI = { chamDiem: chamDiem, state: state, di: di }; // phục vụ kiểm thử trong console
   man[0]();
 })();

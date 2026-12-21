@@ -294,3 +294,15 @@ h1 { font-size: 30px; } h2 { font-size: 21px; }
   .xuat-an { min-height: 44px; padding: 0 16px; font-size: 13px; }
   .nut { min-height: 46px; }
 }
+
+/* S07: khung góp ý */
+.gop-y { text-align: left; margin: 14px auto 6px; max-width: 560px; padding: 12px 14px; background: #fff; border: 2px solid var(--vien); border-radius: 12px; }
+.gop-y h2 { margin: 0 0 6px; font-size: 18px; color: var(--nhan-toi); }
+.gop-y fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+.gop-y legend { font-size: 14px; padding: 0; margin-bottom: 2px; }
+.gy-o { display: block; font-size: 14px; margin: 8px 0; }
+.gy-o textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: 16px; color: var(--chu); border: 2px solid var(--vien); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.gy-o textarea:focus { outline: 2px solid var(--nhan); border-color: var(--nhan); }
+.gy-tb { min-height: 20px; margin: 4px 0 0; font-size: 14px; }
+.gy-tb.ok { color: #2e7d32; font-weight: 700; } .gy-tb.loi { color: #B5332E; }
+.gop-y .hang-nut { justify-content: flex-end; }
