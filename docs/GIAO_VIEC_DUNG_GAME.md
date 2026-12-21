@@ -33,7 +33,7 @@ Thứ tự khách: học sinh, nhân viên văn phòng, cô dâu. Xong khách 3 
 | Thiết kế | Kiểu cố định theo quy định trường, người chơi chỉ chọn vải và xác nhận kiểu | Người chơi tự chọn mọi tuỳ chọn | Người chơi tự chọn mọi tuỳ chọn |
 
 ## Tuỳ chọn
-- Vải (mỗi loại có thuộc tính độ dày: mỏng/vừa/dày; độ bóng: bóng/mờ; co giãn: có/không). Danh sách mẫu: lụa tơ tằm (vừa, bóng, không), gấm (dày, bóng, không), satin (vừa, bóng, không), voan (mỏng, mờ, không), lụa co giãn (vừa, mờ, có), vải dày trơn (dày, mờ, có).
+- Vải (mỗi loại có thuộc tính độ dày: mỏng/vừa/dày; độ bóng: bóng/lì; co giãn: có/không). Danh sách mẫu: lụa tơ tằm (vừa, bóng, không), gấm (dày, bóng, không), satin (vừa, bóng, không), voan (mỏng, lì, không), lụa co giãn (vừa, lì, có), Kate dày (dày, lì, có).
 - Màu: trắng, đỏ, hồng, vàng, xanh bạc hà, xanh đậm, tím. Học sinh chỉ được chọn trắng.
 - Hoạ tiết: trơn, hoa nhí chạy dọc, hoa lớn, ren.
 - Cổ: cổ cao truyền thống, cổ cao vừa, cổ tròn, cổ V, cổ thuyền.

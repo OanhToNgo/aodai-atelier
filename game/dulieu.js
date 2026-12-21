@@ -49,6 +49,17 @@
       dangChoi = null; viTri = null;
     },
     docTatCa: doc,
+    tomTatLuotCuoi: function () { // số liệu gọn của lượt vừa chơi, gửi kèm góp ý
+      var ds = doc(), l = ds[ds.length - 1];
+      if (!l) return {};
+      var buocMs = {}, boDo = [], khau = [];
+      l.suKien.forEach(function (e) {
+        if (e.loai === "ra_buoc" && e.chiTiet) buocMs[e.khach + "_b" + e.buoc] = (buocMs[e.khach + "_b" + e.buoc] || 0) + e.chiTiet.thoiGianMs;
+        if (e.loai === "bo_do") boDo.push(e.khach + "_b" + e.buoc);
+        if (e.loai === "khau_tay") khau.push({ khach: e.khach, diem: e.chiTiet.diem, viTri: e.chiTiet.viTri, nhip: e.chiTiet.nhip, mH: e.chiTiet.soMuiHong });
+      });
+      return { luot: l.ma, thoiGianBuocMs: buocMs, buocBoDo: boDo, khauTay: khau };
+    },
     xuatCSV: function () {
       function o(v) { v = (v === undefined || v === null) ? "" : (typeof v === "object" ? JSON.stringify(v) : String(v)); return '"' + v.replace(/"/g, '""') + '"'; }
       var dong = [["ma_luot", "nhom_tuoi", "gioi_tinh", "thoi_diem", "khach", "buoc", "su_kien", "chi_tiet"].join(",")];

@@ -2,12 +2,13 @@
 window.DATA = {
   /* ---------- Tuỳ chọn ---------- */
   vai: [
-    { id: "lua-to-tam", ten: "Lụa tơ tằm", day: "vừa", bong: "bóng", gian: false },
-    { id: "gam", ten: "Gấm", day: "dày", bong: "bóng", gian: false },
-    { id: "satin", ten: "Satin", day: "vừa", bong: "bóng", gian: false },
-    { id: "voan", ten: "Voan", day: "mỏng", bong: "mờ", gian: false },
-    { id: "lua-co-gian", ten: "Lụa co giãn", day: "vừa", bong: "mờ", gian: true },
-    { id: "vai-day-tron", ten: "Vải dày trơn", day: "dày", bong: "mờ", gian: true }
+    /* van: kiểu vân của ô mẫu vải (xem VAN_VAI trong game.js). Hai vải khác tên phải có ô mẫu khác nhau. */
+    { id: "lua-to-tam", ten: "Lụa tơ tằm", day: "vừa", bong: "bóng", gian: false, van: "soi-min" },
+    { id: "gam", ten: "Gấm", day: "dày", bong: "bóng", gian: false, van: "det-chim" },
+    { id: "satin", ten: "Satin", day: "vừa", bong: "bóng", gian: false, van: "tron-bong-gat" },
+    { id: "voan", ten: "Voan", day: "mỏng", bong: "lì", gian: false, van: "luoi-thua" },
+    { id: "lua-co-gian", ten: "Lụa co giãn", day: "vừa", bong: "lì", gian: true, van: "gan-ngang" },
+    { id: "kate-day", ten: "Kate dày", day: "dày", bong: "lì", gian: true, van: "cheo-tho" }
   ],
   mau: [
     { id: "trang", ten: "Trắng", hex: "#f7f5f0", sang: true, tong: "trung tính" },
@@ -91,12 +92,12 @@ window.DATA = {
      ap: danh sách id khách hoặc dáng áp dụng (bỏ trống = mọi khách).  c = lựa chọn đã quy đổi (xem game.js: nguCanhLuat). */
   luat: [
     /* --- Quy định trường (khách học sinh) --- */
-    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.mau.id !== "trang"; }, ten: "Sai màu", msg: "Áo không phải màu trắng, trái quy định của trường." },
+    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.mau.id !== "trang"; }, ten: "Sai màu", tranh: "Màu khác trắng", msg: "Áo không phải màu trắng, trái quy định của trường." },
     { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.vai.day === "mỏng"; }, ten: "Vải mỏng", msg: "Vải mỏng trái quy định: trường yêu cầu vải không mỏng, áo trắng mỏng dễ lộ." },
     { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.hoa !== "tron"; }, ten: "Có hoa văn", msg: "Áo có hoa văn, trái quy định: trường chỉ cho phép áo trơn." },
-    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.co !== "cao-truyen-thong"; }, ten: "Sai kiểu cổ", msg: "Cổ áo không phải cổ cao truyền thống như trường yêu cầu." },
-    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.doDaiTa !== "dai-qua-goi"; }, ten: "Tà quá ngắn", msg: "Tà áo ngắn hơn quy định: trường yêu cầu tà dài qua gối." },
-    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.doOm !== "om"; }, ten: "Không ôm người", msg: "Áo không ôm người: trường yêu cầu dáng ôm, không suông." },
+    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.co !== "cao-truyen-thong"; }, ten: "Sai kiểu cổ", tranh: "Cổ cách tân, không phải cổ truyền thống", msg: "Cổ áo không phải cổ cao truyền thống như trường yêu cầu." },
+    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.doDaiTa !== "dai-qua-goi"; }, ten: "Tà quá ngắn", tranh: "Tà ngắn", msg: "Tà áo ngắn hơn quy định: trường yêu cầu tà dài qua gối." },
+    { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "loi", dk: function (c) { return c.doOm !== "om"; }, ten: "Không ôm người", tranh: "Áo rộng, không ôm", msg: "Áo không ôm người: trường yêu cầu dáng ôm, không suông." },
     { ap: { khach: ["hoc-sinh"] }, tc: ["Đúng quy định"], loai: "khen", dk: function (c) { return c.viPham === 0; }, msg: "Áo đúng mọi quy định của trường: trắng, trơn, cổ truyền thống, tà dài qua gối, dáng ôm." },
 
     /* --- Thoải mái (học sinh mặc cả buổi, nhân viên văn phòng ngồi cả ngày) --- */
@@ -118,7 +119,7 @@ window.DATA = {
     { ap: { dang: ["manh-mai"] }, tc: ["Thanh lịch"], loai: "khen", dk: function (c) { return c.hoa === "hoa-lon" || c.hoa === "ren"; }, msg: "Hoạ tiết lớn hoặc ren giúp dáng mảnh mai trông đầy đặn hơn." },
     { ap: { dang: ["manh-mai"] }, tc: ["Thoải mái", "Thanh lịch"], loai: "loi", dk: function (c) { return c.doOm === "om"; }, ten: "Áo ôm sát", msg: "Áo ôm sát làm dáng mảnh mai trông gò bó, may vừa người sẽ hợp hơn." },
     { ap: { dang: ["manh-mai"] }, tc: ["Mềm mại", "Thanh lịch"], loai: "loi", dk: function (c) { return c.vai.day === "mỏng"; }, ten: "Vải mỏng", msg: "Vải mỏng dễ lộ và không giữ được form áo cho dáng mảnh mai." },
-    { ap: { khach: ["co-dau"] }, tc: ["Mềm mại"], loai: "loi", dk: function (c) { return c.vai.id === "vai-day-tron"; }, ten: "Vải dày cứng", msg: "Vải dày trơn cứng, khó rủ nên áo cưới thiếu mềm mại." },
+    { ap: { khach: ["co-dau"] }, tc: ["Mềm mại"], loai: "loi", dk: function (c) { return c.vai.id === "kate-day"; }, ten: "Vải dày cứng", msg: "Kate dày cứng, khó rủ nên áo cưới thiếu mềm mại." },
 
     /* --- Dáng tròn trịa (nhân viên văn phòng) --- */
     { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch"], loai: "khen", dk: function (c) { return ["tron", "v", "thuyen"].indexOf(c.co) >= 0; }, msg: "Cổ tròn, cổ V hoặc cổ thuyền làm phần cổ thoáng hơn, nhìn thon gọn hơn." },
@@ -128,15 +129,15 @@ window.DATA = {
     { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch"], loai: "khen", dk: function (c) { return c.hoa === "tron" || c.hoa === "hoa-nhi"; }, msg: "Hoạ tiết trơn hoặc hoa nhí chạy dọc kéo dài dáng người." },
     { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch"], loai: "loi", dk: function (c) { return c.co === "cao-truyen-thong" || c.co === "cao-vua"; }, ten: "Cổ cao", msg: "Cổ cao làm cổ trông ngắn hơn, cổ tròn, cổ V hoặc cổ thuyền sẽ hợp hơn." },
     { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch"], loai: "loi", dk: function (c) { return c.tay === "ngan"; }, ten: "Tay ngắn", msg: "Tay ngắn làm bắp tay lộ rõ, tay dài hoặc lửng sẽ gọn hơn." },
-    { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch", "Mềm mại"], loai: "loi", dk: function (c) { return c.vai.bong === "bóng"; }, ten: "Vải bóng", msg: "Vải bóng bắt sáng làm dáng trông đầy đặn hơn, vải mờ sẽ thon gọn hơn." },
+    { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch", "Mềm mại"], loai: "loi", dk: function (c) { return c.vai.bong === "bóng"; }, ten: "Vải bóng", msg: "Vải bóng bắt sáng làm dáng trông đầy đặn hơn, vải lì sẽ thon gọn hơn." },
     { ap: { dang: ["tron-tria"] }, tc: ["Hợp công việc", "Thanh lịch"], loai: "loi", dk: function (c) { return c.hoa === "hoa-lon" || c.hoa === "ren"; }, ten: "Hoạ tiết lớn", msg: "Hoạ tiết lớn làm dáng trông đầy đặn và hơi nổi, không hợp môi trường ngân hàng." },
     { ap: { dang: ["tron-tria"] }, tc: ["Thanh lịch"], loai: "loi", dk: function (c) { return c.mau.sang; }, ten: "Màu sáng", msg: "Màu sáng làm dáng trông đầy đặn hơn, màu tối tông lạnh sẽ thon gọn hơn." }
   ],
   /* Điểm khâu tay cộng/trừ tối đa 1 sao vào các tiêu chí này (nếu khách có) */
   tieuChiKhauTay: ["Mềm mại", "Thanh lịch"],
   nhanXetKhauTay: {
-    tot: "Mép tà khâu tay đều và đẹp ({d}/100) nên áo thêm mềm mại, thanh lịch.",
-    xau: "Mép tà khâu tay còn lệch ({d}/100) nên áo kém mềm mại, kém thanh lịch."
+    tot: "Đường khâu tay đều và đẹp ({d}/100) nên áo thêm mềm mại, thanh lịch.",
+    xau: "Đường khâu tay không đều, nhiều mũi lệch khỏi đường chỉ ({d}/100) nên mép tà gợn, áo kém mềm mại, kém thanh lịch."
   },
 
   /* ---------- Khách ---------- */
@@ -196,8 +197,17 @@ window.DATA = {
     anhRong: 1344, anhCao: 756,
     /* toạ độ các chấm khâu trên ảnh assets/khau_tay_mep_ta.png (pixel của ảnh gốc), theo thứ tự từ trái sang phải */
     diem: [[289, 514], [373, 527], [460, 537], [543, 546], [630, 550], [713, 550], [797, 549], [882, 543], [965, 533], [1048, 519], [1129, 501]],
-    nhipMs: 750,          /* khoảng cách giữa hai mũi khâu theo nhịp */
-    banKinhDat: 26, banKinhLech: 110,   /* sai lệch vị trí (px ảnh gốc): <= 26 là đạt tối đa, >= 110 là 0 điểm */
-    nhipDatMs: 220, nhipLechMs: 650    /* sai lệch nhịp: <= 220 ms đạt tối đa, >= 650 ms là 0 điểm */
+    /* Chấm theo vị trí từng mũi (đơn vị: pixel của ảnh gốc 1344 px rộng; trên màn hình thường nhỏ hơn khoảng 2 lần) */
+    pxMotMm: 17,          /* tỉ lệ của game: 17 px ảnh = 1 mm; khoảng cách giữa hai mũi (~84 px) = khoảng 5 mm, đúng mũi khâu tay ở mép tà. Người chơi thấy đơn vị mm (chưa dùng phân, li: chờ US ngôn ngữ thợ may). */
+    datPx: 4,             /* mũi lệch <= 4 px so với chấm gần nhất: đạt trọn điểm */
+    hongPx: 28,           /* lệch >= 28 px: mũi này 0 điểm; giữa 4 và 28 px mất điểm dần */
+    /* Nhịp kiểu audition: vòng tròn thu nhỏ quanh từng chấm, bấm khi vòng khít chấm */
+    nhipMs: 750,          /* hai chấm liên tiếp hiện vòng cách nhau 0,75 giây */
+    vongMs: 1100,         /* vòng thu nhỏ trong 1,1 giây; lúc vòng khít chấm là thời điểm bấm lý tưởng */
+    nhipDatMs: 220,       /* bấm lệch <= 0,22 giây so với lý tưởng: đạt trọn điểm nhịp */
+    nhipLechMs: 650,      /* lệch >= 0,65 giây: 0 điểm nhịp; quá hạn này mà chưa bấm = mũi trượt */
+    trongSoViTri: 0.5,    /* điểm khâu tay = 50% độ thẳng của mũi khâu (vị trí) + 50% nhịp */
+    ngoaiDuongPx: 45,     /* bấm cách xa đường chỉ dẫn hơn 45 px: mũi hỏng (0 điểm) */
+    vungChamToiThieuPx: 40 /* (không dùng nữa: bấm ở đâu cũng nhận, mũi tính cho chấm kế tiếp) */
   }
 };

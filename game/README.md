@@ -32,7 +32,7 @@ Toàn bộ nội dung nằm trong `data.js`, sửa không cần đụng logic:
 | Quy tắc trường, quy tắc dáng người | `quyDinhTruong`, `dang` |
 | Luật chấm điểm, câu khen, câu chê, tên lỗi | `luat` (mỗi luật: `tc` tiêu chí bị tác động, `loai` loi/khen, `dk` điều kiện, `msg` câu nhận xét, `ten` nhãn lỗi) |
 | Ảnh ma-nơ-canh, ảnh khâu tay | `anh` |
-| Số chấm khâu, toạ độ chấm, nhịp (ms), ngưỡng chấm vị trí và nhịp, ngưỡng cộng/trừ sao | `khauTay` |
+| Số chấm khâu, toạ độ chấm, nhịp vòng thu nhỏ (ms), ngưỡng lệch (px) của từng mũi, trọng số vị trí/nhịp, ngưỡng cộng/trừ sao | `khauTay` |
 
 ## Cấu trúc thư mục
 - `index.html`, `style.css`, `game.js` (luồng game và chấm điểm), `data.js` (nội dung), `phacthao.js` (bản phác thảo áo SVG), `dulieu.js` (ghi số liệu, xuất CSV), `chupanh.js` (chụp ảnh PNG).
