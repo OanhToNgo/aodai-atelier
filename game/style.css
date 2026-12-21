@@ -306,3 +306,21 @@ h1 { font-size: 30px; } h2 { font-size: 21px; }
 .gy-tb { min-height: 20px; margin: 4px 0 0; font-size: 14px; }
 .gy-tb.ok { color: #2e7d32; font-weight: 700; } .gy-tb.loi { color: #B5332E; }
 .gop-y .hang-nut { justify-content: flex-end; }
+
+/* Chọn ngôn ngữ: thanh trên và màn bắt đầu */
+.ngon-ngu { display: inline-flex; gap: 4px; margin-left: 10px; flex: none; }
+.ngon-ngu button { font: inherit; font-size: 12px; font-weight: 700; line-height: 1.1; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.ngon-ngu button.chon { background: #fff; color: var(--nhan); }
+.ngon-ngu button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ngon-ngu-lon { display: flex; justify-content: center; margin: 2px 0 8px; }
+.ngon-ngu-lon button { color: var(--nhan-toi); background: #fff; border: 2px solid var(--vien); font-size: 14px; padding: 6px 14px; }
+.ngon-ngu-lon button.chon { background: var(--nhan); color: #fff; border-color: var(--nhan); }
+#tien-do { min-width: 0; flex: 1; }
+@media (max-width: 700px) {
+  #thanh-tren { padding: 0 8px; }
+  #tien-do { font-size: 11px; line-height: 1.15; margin-left: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ngon-ngu { margin-left: 6px; gap: 3px; }
+  .ngon-ngu button { font-size: 11px; padding: 0 7px; min-height: 36px; }
+  .ngon-ngu-lon button { font-size: 14px; padding: 0 14px; min-height: 44px; }
+}
+@media (max-width: 480px) { .logo { display: none; } #tien-do { text-align: left; } }

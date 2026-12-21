@@ -112,7 +112,7 @@
       g.fillStyle = "rgba(251,245,232,.95)"; g.beginPath(); g.roundRect ? g.roundRect(W / 2 - 210, H - 190, 420, 140, 18) : g.rect(W / 2 - 210, H - 190, 420, 140); g.fill();
       saoChu(g, W / 2 - 5 * 56 * 1.12 / 2 + 2, H - 190 + 50, c.tong, 56);
       g.fillStyle = "#4A3426"; g.font = "700 32px 'Segoe UI',Arial,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(c.tong + " / 5 sao", W / 2, H - 190 + 107); g.textAlign = "left";
+      g.fillText(c.chuSao, W / 2, H - 190 + 107); g.textAlign = "left";
 
       return new Promise(function (ok, loi) { cv.toBlob(function (b) { b ? ok(b) : loi(new Error("Không tạo được ảnh")); }, "image/png"); });
     });

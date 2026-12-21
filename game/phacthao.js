@@ -57,7 +57,7 @@
     if (co === "cao-truyen-thong") shapes.push({ d: "M140,54 L148,55 L150,60 L152,55 L160,54 L165,69 L135,69 Z" });
     if (co === "cao-vua") shapes.push({ d: "M141,60 L148,61 L150,64 L152,61 L159,60 L164,69 L136,69 Z" });
 
-    var out = '<svg class="phac" viewBox="0 -10 300 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bản phác thảo áo dài">';
+    var out = '<svg class="phac" viewBox="0 -10 300 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + T("ui.phacAlt") + '">';
     out += '<defs>' +
       '<filter id="but' + id + '"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>' +
       '<linearGradient id="bg' + id + '" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0.25" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity=".5"/><stop offset="0.75" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
