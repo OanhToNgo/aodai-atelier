@@ -221,11 +221,11 @@
     return '<aside class="yeu-cau yeu-cau-goc" id="bang-khach">' +
       '<button type="button" class="yc-dau" aria-expanded="false"><span class="yc-ten">Yêu cầu của khách · ' + k.vaiTro + '</span>' +
       '<span class="yc-tom" id="yc-tom"></span><span class="yc-mui" aria-hidden="true">▾</span></button>' +
-      '<div class="yc-than"><div class="the-tu">' +
+      '<div class="yc-than"><div class="yc-trai"><div class="the-tu">' +
       k.tuKhoa.map(function (t) { return '<span class="tu-khoa">' + t + '</span>'; }).join("") + '</div>' +
       '<h4>Tiêu chí của khách</h4><div id="yc-sao"></div>' +
-      '<div class="mo yc-ghi">Tạm tính theo lựa chọn hiện tại, chưa gồm điểm khâu tay.</div>' +
-      '<h4>Điều khách không hài lòng</h4><div class="yc-tranh" id="yc-tranh"></div></div></aside>';
+      '<div class="mo yc-ghi">Tạm tính theo lựa chọn hiện tại, chưa gồm điểm khâu tay.</div></div>' +
+      '<div class="yc-phai"><h4>Điều khách không hài lòng</h4><div class="mo yc-ghi2">✓ = bạn đã tránh được · ✗ = áo đang mắc điều này · ○ = chưa chọn</div><div class="yc-tranh" id="yc-tranh"></div></div></div></aside>';
   }
   function apDungLuat(l, k) {
     if (!l.ap) return true;
@@ -509,7 +509,7 @@
     var K = D.khauTay, don = state.don[state.khachIdx];
     var n = el('<section class="the">' +
       '<h2>Khâu tay mép tà</h2>' +
-      '<p class="mo" id="huong-dan" style="margin:0 0 8px">Bấm hoặc chạm để đặt từng mũi khâu dọc đường chấm đỏ, theo tốc độ của bạn. Mũi khâu nằm đúng chỗ bạn bấm: càng sát chấm, đường khâu càng đều.</p>' +
+      '<p class="mo" id="huong-dan" style="margin:0 0 8px">Bấm hoặc chạm để đặt từng mũi khâu dọc đường chấm đỏ. Mũi khâu nằm đúng chỗ bạn bấm: càng sát chấm, đường khâu càng đều. Khâu nhanh tay mà vẫn đều thì được điểm cao nhất.</p>' +
       '<div class="khau-khung"><img src="' + D.anh.khauTay + '" alt="Mép dưới tà áo" draggable="false">' +
         '<svg id="khau-svg" viewBox="0 0 ' + K.anhRong + ' ' + K.anhCao + '"></svg></div>' +
       '<div class="khau-tt"><span id="khau-so">Mũi 0/' + K.soDiem + '</span><span id="khau-nx"></span></div>' +
@@ -531,7 +531,7 @@
     capNhatCoVong(); window.addEventListener("resize", capNhatCoVong);
     var chi = tao("polyline", { points: "", fill: "none", stroke: "rgba(74,52,38,.55)", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "10 8" });
 
-    var daLay = [], daBam = [], diemChua = [], chay = true;
+    var daLay = [], daBam = [], diemChua = [], chay = true, tMui = [];
     function huongDuong(p) { // góc đường chỉ dẫn quanh chấm p, để vẽ mũi khâu xuôi theo đường
       var j = K.diem.indexOf(p), a = K.diem[Math.max(0, j - 1)], c = K.diem[Math.min(K.diem.length - 1, j + 1)];
       return Math.atan2(c[1] - a[1], c[0] - a[0]);
@@ -547,7 +547,7 @@
     function bat(e) {
       if (!chay) return;
       e.preventDefault();
-      var q = toaDo(e), x = q[0], y = q[1];
+      var q = toaDo(e), x = q[0], y = q[1]; tMui.push(Date.now());
       // chấm chỉ dẫn gần nhất chưa khâu
       var gan = -1, lech = Infinity;
       K.diem.forEach(function (p, j) { if (daLay.indexOf(j) >= 0) return; var d = Math.hypot(x - p[0], y - p[1]); if (d < lech) { lech = d; gan = j; } });
@@ -563,18 +563,23 @@
       daBam.push(x.toFixed(1) + "," + y.toFixed(1)); chi.setAttribute("points", daBam.join(" "));
       diemChua.push({ x: Math.round(x), y: Math.round(y), lechPx: Math.round(lech), hong: ngoai, chinhXac: cx });
       loiNoi(x, y, ngoai ? "Hỏng" : cx >= 0.85 ? "Đều!" : cx >= 0.5 ? "Hơi lệch" : "Lệch", ngoai ? "#7a1f1b" : cx >= 0.85 ? "#4f7a3c" : cx >= 0.5 ? "#9a7410" : "#8f2623");
-      so.textContent = "Mũi " + diemChua.length + "/" + K.soDiem;
+      so.textContent = "Mũi " + diemChua.length + "/" + K.soDiem + (tMui.length > 1 ? " · " + ((tMui[tMui.length - 1] - tMui[0]) / (tMui.length - 1) / 1000).toFixed(1).replace(".", ",") + " giây/mũi" : "");
       if (diemChua.length >= K.soDiem) ketThuc();
     }
     function ketThuc() {
       chay = false; window.removeEventListener("resize", capNhatCoVong);
       var tong = 0, hong = 0, lechTong = 0, soCoLech = 0;
       diemChua.forEach(function (c) { tong += c.chinhXac; if (c.hong) hong++; else { lechTong += c.lechPx; soCoLech++; } });
-      var diem = Math.round(tong / K.soDiem * 100);
-      don.khauTay = { diem: diem, doChinhXac: diem, soMuiHong: hong, lechTrungBinhPx: soCoLech ? Math.round(lechTong / soCoLech) : null, chiTiet: diemChua };
-      var nhanXet = diem >= K.nguongCong ? "Đường khâu đều và đẹp!" : diem >= K.nguongTru ? "Đường khâu khá ổn, còn vài mũi lệch." : "Đường khâu không đều, nhiều mũi lệch khỏi đường chỉ nên mép tà sẽ không phẳng.";
+      var viTri = tong / K.soDiem * 100;                                          // độ đều: trung bình độ chính xác từng mũi
+      var khoang = (tMui[tMui.length - 1] - tMui[0]) / Math.max(1, tMui.length - 1);   // thời gian trung bình giữa hai mũi (ms)
+      var tocDo = Math.max(0, Math.min(1, 1 - (khoang - K.nhanMs) / (K.chamMs - K.nhanMs))); // 1 = đủ nhanh, 0 = quá chậm
+      var diem = Math.round(viTri * (1 - K.trongSoTocDo + K.trongSoTocDo * tocDo));   // vừa nhanh vừa đều mới đủ điểm
+      var lechMm = soCoLech ? Math.round(lechTong / soCoLech / K.pxMotMm * 10) / 10 : null; // đổi px ảnh sang mm theo tỉ lệ của game
+      don.khauTay = { diem: diem, doChinhXac: Math.round(viTri), tocDo: Math.round(tocDo * 100), khoangMs: Math.round(khoang), soMuiHong: hong, lechTrungBinhPx: soCoLech ? Math.round(lechTong / soCoLech) : null, chiTiet: diemChua };
+      var nhanXet = diem >= K.nguongCong ? "Đường khâu đều và đẹp!" : diem >= K.nguongTru ? "Đường khâu khá ổn, còn vài mũi lệch hoặc hơi chậm." : (viTri < 60 ? "Đường khâu không đều, nhiều mũi lệch khỏi đường chỉ nên mép tà sẽ không phẳng." : "Khâu quá chậm, khách phải chờ lâu.");
       n.querySelector("#huong-dan").innerHTML = '<b style="font-size:18px;color:var(--nhan-toi)">Điểm khâu tay: ' + diem + '/100</b> · ' + nhanXet +
-        ' <span class="mo">(' + (hong ? hong + ' mũi hỏng, ' : '') + 'lệch trung bình ' + (don.khauTay.lechTrungBinhPx === null ? '–' : don.khauTay.lechTrungBinhPx + ' px') + ')</span>';
+        ' <span class="mo">(độ đều ' + Math.round(viTri) + ', tốc độ ' + Math.round(tocDo * 100) + ' · ' + (khoang / 1000).toFixed(1).replace(".", ",") + ' giây/mũi' + (hong ? ' · ' + hong + ' mũi hỏng' : '') +
+        (lechMm === null ? '' : ' · lệch trung bình ' + String(lechMm).replace(".", ",") + ' mm') + ')</span>';
       so.textContent = "Đã khâu xong " + K.soDiem + " mũi";
       n.querySelector("#sang-7").classList.remove("an");
     }

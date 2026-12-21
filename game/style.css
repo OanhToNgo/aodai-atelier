@@ -28,7 +28,7 @@ body {
 /* Sân khấu: nhân vật đứng trong tiệm (ảnh đã tách nền trong suốt) */
 #san-khau { position: fixed; left: 0; right: 0; top: var(--cao-thanh); bottom: 0; z-index: 1; pointer-events: none; }
 .nv {
-  position: absolute; bottom: 0; height: min(74%, 720px); width: auto;
+  position: absolute; bottom: calc(min(74%, 720px) * -0.042); height: min(74%, 720px); width: auto; /* ảnh có ~4,2% viền trong suốt ở đáy: hạ xuống để chân chạm sàn */
   filter: drop-shadow(0 8px 10px rgba(50, 30, 15, .28));
   animation: vao .45s ease both;
 }
@@ -163,7 +163,7 @@ h1 { font-size: 30px; } h2 { font-size: 21px; }
 
 /* US07: chấm điểm */
 #man-hinh.lech-trai { margin-left: 3%; margin-right: auto; max-width: 540px; }
-.thu-ao { aspect-ratio: 864 / 1152; height: min(86%, 800px); right: 6%; }
+.thu-ao { aspect-ratio: 864 / 1152; height: min(86%, 800px); bottom: calc(min(86%, 800px) * -0.042); right: 6%; } /* hạ xuống bằng viền trong suốt ở đáy ảnh để chân chạm sàn */
 .tc-bang { display: grid; gap: 6px; }
 .tc-hang { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--vien); border-radius: 10px; background: #fff; animation: hien .5s ease both; }
 .tc-ten { flex: 1; font-weight: 600; }
@@ -248,3 +248,14 @@ h1 { font-size: 30px; } h2 { font-size: 21px; }
   .yeu-cau-goc.mo .yc-mui { transform: rotate(180deg); display: inline-block; }
 }
 @media (max-width: 480px) { .nhan-tc { font-size: 11.5px; } }
+/* Màn rộng: bảng thành thanh dính ở đầu thẻ, hai cột, không che nhân vật ở hai bên */
+@media (min-width: 701px) {
+  .yeu-cau-goc { position: relative; left: auto; top: 0; width: auto; max-height: none; overflow: visible; z-index: 5;
+    margin: -18px -22px 10px; padding: 10px 22px; border: 0; border-bottom: 2px dashed var(--nhan); border-radius: 0; box-shadow: 0 3px 8px rgba(50,30,15,.2); }
+  .yc-than { display: grid; grid-template-columns: 1fr 1.3fr; gap: 0 22px; }
+  .yeu-cau-goc h4:first-child { margin-top: 0; }
+  .yc-phai h4 { margin-top: 0; } .yeu-cau-goc .yc-trai h4 { margin-top: 8px; }
+  .yc-ghi { display: none; }
+}
+@media (min-width: 701px) and (min-height: 900px) { .yeu-cau-goc { position: sticky; } } /* màn cao thì bảng dính ở đầu thẻ, màn thấp thì cuộn theo */
+.yc-ghi2 { font-size: 12px; margin: 0 0 4px; }

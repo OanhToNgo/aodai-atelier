@@ -198,8 +198,12 @@ window.DATA = {
     /* toạ độ các chấm khâu trên ảnh assets/khau_tay_mep_ta.png (pixel của ảnh gốc), theo thứ tự từ trái sang phải */
     diem: [[289, 514], [373, 527], [460, 537], [543, 546], [630, 550], [713, 550], [797, 549], [882, 543], [965, 533], [1048, 519], [1129, 501]],
     /* Chấm theo vị trí từng mũi (đơn vị: pixel của ảnh gốc 1344 px rộng; trên màn hình thường nhỏ hơn khoảng 2 lần) */
+    pxMotMm: 17,          /* tỉ lệ của game: 17 px ảnh = 1 mm; khoảng cách giữa hai mũi (~84 px) = khoảng 5 mm, đúng mũi khâu tay ở mép tà. Người chơi thấy đơn vị mm (chưa dùng phân, li: chờ US ngôn ngữ thợ may). */
     datPx: 4,             /* mũi lệch <= 4 px so với chấm gần nhất: đạt trọn điểm */
-    hongPx: 50,           /* lệch >= 50 px: mũi này 0 điểm; giữa 4 và 50 px mất điểm dần */
+    hongPx: 28,           /* lệch >= 28 px: mũi này 0 điểm; giữa 4 và 28 px mất điểm dần */
+    nhanMs: 900,          /* trung bình <= 0,9 giây giữa hai mũi: đủ điểm tốc độ */
+    chamMs: 3000,         /* trung bình >= 3 giây giữa hai mũi: 0 điểm tốc độ */
+    trongSoTocDo: 0.25,   /* điểm = độ đều x (0,75 + 0,25 x tốc độ): khâu đều mà chậm tối đa 75, vừa nhanh vừa đều mới đủ 100 */
     ngoaiDuongPx: 45,     /* bấm cách xa đường chỉ dẫn hơn 45 px: mũi hỏng (0 điểm) */
     vungChamToiThieuPx: 40 /* vòng chạm quanh mỗi chấm trên màn hình, tối thiểu 40 px */
   }
