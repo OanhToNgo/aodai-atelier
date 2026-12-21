@@ -2,6 +2,10 @@
 
 Game web may áo dài: người chơi là thợ may, đọc yêu cầu và dáng người của khách để chọn vải, màu, kiểu cắt, rồi khâu tay mép tà áo. Đây là dự án portfolio Business Analyst mảng game.
 
+## Chơi thử
+
+**[Chơi Aodai Atelier ngay](https://oanhtongo.github.io/aodai-atelier/game/)** (chạy trên trình duyệt, máy tính hoặc điện thoại). Chơi xong, bạn có thể để lại góp ý ở màn tổng kết.
+
 ## Tài liệu phân tích (thư mục docs/)
 
 1. [D0 – Bối cảnh và mục tiêu](docs/D0_BOI_CANH.md)
