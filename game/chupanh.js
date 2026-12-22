@@ -4,32 +4,44 @@
   "use strict";
   var W = 900, H = 1200;
 
-  /* Cổ áo khác cổ cao: ảnh gốc luôn có cổ đứng, nên vẽ đè: (1) vải phủ kín cổ đứng, (2) da cổ với đường viền cổ tròn / V / thuyền.
-     Toạ độ theo ảnh 864x1152. Trả về các path SVG (Path2D dùng được luôn), hoặc null nếu là cổ cao. */
-  var CO_ANH = {
-    "hoc-sinh":  { phu: "M408 352 L412 338 L428 323 L474 321 L484 336 L482 354 L452 366 L433 368 L412 364 Z", cx: 436, y0: 332, L: 414, R: 478, da: "#f2c5a0", toi: "#e6ae8a" },
-    "van-phong": { phu: "M406 354 L410 342 L426 331 L480 330 L484 344 L480 358 L440 368 L430 368 L410 364 Z", cx: 432, y0: 331, L: 412, R: 480, da: "#f2c5a0", toi: "#e6ae8a" },
-    "co-dau":    { phu: "M410 354 L414 342 L428 330 L482 328 L488 342 L484 358 L452 368 L432 368 L414 364 Z", cx: 434, y0: 331, L: 416, R: 482, da: "#f2c5a0", toi: "#e6ae8a" }
-  };
-  window.coAo = function (khachId, coId) {
-    var p = CO_ANH[khachId]; if (!p || coId === "cao-truyen-thong" || coId === "cao-vua") return null;
-    var x = p.cx, ye = 358, hang; // ye: chỗ mép cổ chạm vai
-    if (coId === "thuyen") hang = { a: 56, ye: 356, sau: 9 };
-    else if (coId === "v") hang = { a: 30, ye: 352, sau: 46 };
-    else hang = { a: 34, ye: 352, sau: 24 };
-    var xl = x - hang.a, xr = x + hang.a, yb = hang.ye + hang.sau;
-    var qy = hang.ye + hang.sau * 2 - (coId === "thuyen" ? 6 : 0);
-    var vien = coId === "v" ? "M" + xl + " " + hang.ye + " L" + x + " " + yb + " L" + xr + " " + hang.ye
-      : "M" + xl + " " + hang.ye + " Q" + x + " " + qy + " " + xr + " " + hang.ye;
-    var duoi = coId === "v" ? "L" + x + " " + yb + " L" + xl + " " + hang.ye : "Q" + x + " " + qy + " " + xl + " " + hang.ye;
-    var da = "M" + p.L + " " + (p.y0 - 12) + " Q" + p.cx + " " + (p.y0 + 14) + " " + p.R + " " + (p.y0 - 12) + " L" + (p.R - 4) + " 346 L" + xr + " " + hang.ye + " " + duoi + " L" + (p.L + 4) + " 346 Z";
-    return { phu: p.phu, da: da, vien: vien, mauDa: p.da, mauToi: p.toi, y0: p.y0, cx: p.cx, cat: 346, L: p.L, R: p.R };
-  };
-
   function taiAnh(src) {
     return new Promise(function (ok, loi) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = loi; i.src = src; });
   }
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+  /* Ghép lớp tay + cổ + tà (S10) lên ảnh khách mặc áo trắng. Lựa chọn trùng ảnh gốc hoặc không có lớp thì giữ ảnh gốc.
+     Dùng chung cho màn thử áo (game.js) và Chụp ảnh. Trả về Promise<{khach, mask, quan}> (data URL), hoặc null nếu không cần ghép.
+     Chỉ dùng ảnh nhúng (anh_chup.js, anh_lop.js) nên canvas không bị khoá khi mở bằng file://. */
+  var daGhep = {};
+  window.ghepAo = function (khachId, chon) {
+    var lop = (window.ANH_LOP || {})[khachId] || {};
+    var ds = [["tay", chon.tay], ["co", chon.co], ["ta", chon.doDaiTa]].map(function (p) { return p[0] + ":" + p[1]; }).filter(function (k) { return lop[k]; });
+    if (!ds.length) return null;
+    var khoa = khachId + "|" + ds.join("|");
+    if (daGhep[khoa]) return daGhep[khoa];
+    var goc = window.ANH_CHUP[khachId];
+    daGhep[khoa] = Promise.all([goc.khach, goc.mask, goc.quan].map(taiAnh)
+      .concat(ds.map(function (k) { return Promise.all([taiAnh(lop[k].anh), taiAnh(lop[k].mat)]); }))).then(function (a) {
+      function diem(img, x, y, w, h) { var c = canvas(w, h), g = c.getContext("2d"); g.drawImage(img, x, y); return { c: c, g: g, d: g.getImageData(0, 0, w, h) }; }
+      var k = diem(a[0], 0, 0, 864, 1152), m = diem(a[1], 0, 0, 864, 1152), q = diem(a[2], 0, 0, 864, 1152);
+      ds.forEach(function (ten, n) {
+        var l = lop[ten], anh = a[3 + n][0], mat = a[3 + n][1], w = anh.width, h = anh.height;
+        var p = diem(anh, 0, 0, w, h).d.data, t = diem(mat, 0, 0, w, h).d.data;
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+          var j = (y * w + x) * 4, r = t[j] / 255; if (!r) continue;
+          var i = ((y + l.y) * 864 + x + l.x) * 4, K = k.d.data;
+          var aCu = K[i + 3] * (1 - r), aMoi = p[j + 3] * r, al = aCu + aMoi;
+          if (al) for (var c = 0; c < 3; c++) K[i + c] = (K[i + c] * aCu + p[j + c] * aMoi) / al;
+          K[i + 3] = al;
+          [[m, t[j + 1]], [q, t[j + 2]]].forEach(function (v) { var D = v[0].d.data; D[i] = D[i + 1] = D[i + 2] = 255; D[i + 3] = D[i + 3] * (1 - r) + v[1]; });
+        }
+      });
+      function url(o) { o.g.putImageData(o.d, 0, 0); return o.c.toDataURL("image/png"); }
+      return { khach: url(k), mask: url(m), quan: url(q) };
+    });
+    daGhep[khoa].catch(function () { delete daGhep[khoa]; });
+    return daGhep[khoa];
+  };
 
   // ô hoạ tiết lặp (cùng kiểu với bản SVG trong phacthao.js), k = tỉ lệ phóng
   function oHoa(hoa, mauHoa, k) {
@@ -52,11 +64,13 @@
     }
   }
 
-  /* c = { khachId, mauHex, sangMau (bool), day ("mỏng"...), bong (bool), hoa, tong } -> Promise<Blob> */
+  /* c = { khachId, mauHex, sangMau (bool), day ("mỏng"...), bong (bool), hoa, co, tay, doDaiTa, tong, chuSao } -> Promise<Blob> */
   window.chupAo = function (c) {
-    var tai = window.ANH_CHUP[c.khachId];
-    return Promise.all([taiAnh(window.ANH_CHUP.nen), taiAnh(tai.khach), taiAnh(tai.mask), taiAnh(tai.quan), taiAnh(tai.toc)]).then(function (a) {
-      var nen = a[0], kh = a[1], mask = a[2], quan = a[3], toc = a[4];
+    return Promise.resolve(window.ghepAo(c.khachId, c)).then(function (gh) {
+      var tai = gh || window.ANH_CHUP[c.khachId];
+      return Promise.all([taiAnh(window.ANH_CHUP.nen), taiAnh(tai.khach), taiAnh(tai.mask), taiAnh(tai.quan)]);
+    }).then(function (a) {
+      var nen = a[0], kh = a[1], mask = a[2], quan = a[3];
       var cv = canvas(W, H), g = cv.getContext("2d");
 
       // nền phòng thử: cắt giữa theo chiều cao
@@ -90,18 +104,6 @@
           var gr = lg.createLinearGradient(0, 0, 864, 230); gr.addColorStop(0.3, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,.55)"); gr.addColorStop(0.7, "rgba(255,255,255,0)");
           lg.fillStyle = gr; lg.fillRect(0, 0, 864, 1152);
         }), fx, fy, fw, fh); g.restore();
-      }
-
-      // cổ tròn / V / thuyền: vẽ đè lên cổ đứng của ảnh gốc
-      var co = window.coAo(c.khachId, c.co);
-      if (co) {
-        g.save(); g.translate(fx, fy); g.scale(fw / 864, fh / 1152);
-        g.save(); g.beginPath(); g.rect(0, co.cat, 864, 400); g.clip(); g.fillStyle = c.mauHex; g.fill(new Path2D(co.phu)); g.restore();
-        var gn = g.createLinearGradient(0, co.y0 - 2, 0, co.y0 + 34); gn.addColorStop(0, co.mauToi); gn.addColorStop(1, co.mauDa);   // bóng cổ dưới cằm hoà vào da, không thành dải
-        g.fillStyle = gn; g.fill(new Path2D(co.da));
-        g.lineCap = "round"; g.lineWidth = 5; g.strokeStyle = c.mauHex; g.stroke(new Path2D(co.vien));
-        g.restore();
-        g.drawImage(toc, fx, fy, fw, fh);   // tóc vẽ lại lên trên để không bị lớp cổ đè
       }
 
       // khung ảnh + nhãn (không ghi tên khách)

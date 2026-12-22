@@ -43,6 +43,7 @@ Là người chơi, tôi muốn tự khâu mép dưới tà áo, để tà mềm
 Là người chơi, tôi muốn biết khách hài lòng đến đâu và vì sao.
 - Biết rằng áo đã hoàn thành, khi khách thử, thì hiện điểm sao theo từng tiêu chí của khách và lời nhận xét giải thích.
 - Biết rằng lựa chọn vi phạm quy định trường hoặc trái quy tắc dáng người, khi chấm điểm, thì lời nhận xét nói rõ lỗi đó.
+- Biết rằng người chơi đã chọn kiểu tay, cổ, độ dài tà, khi khách thử áo, thì hình khách mặc áo đúng kiểu đã chọn, áo khớp người (độ ôm chỉ thể hiện ở bản phác thảo và lời nhận xét).
 
 ## US08 Chụp và lưu ảnh áo (P2)
 Là người chơi, tôi muốn lưu ảnh áo đã may, để khoe.
@@ -60,4 +61,9 @@ Là người chơi, tôi muốn để lại cảm nhận sau khi chơi, để ti
 - Biết rằng đã xong khách thứ 3, khi tới màn tổng kết, thì hiện khung góp ý gồm nhóm tuổi, điều nhớ được về áo dài, bước khó nhất và góp ý khác.
 - Biết rằng người chơi bấm Gửi góp ý, khi gửi thành công, thì câu trả lời kèm phiên bản game, điểm từng khách và số liệu chơi thử về bảng tính của nhóm làm game, và nút Gửi bị khoá.
 - Biết rằng người chơi không muốn góp ý, khi bấm Bỏ qua, thì vẫn xem được tổng kết như bình thường.
+
+## US12 Chọn ngôn ngữ (P1)
+Là người chơi không đọc tiếng Việt, tôi muốn chơi bằng tiếng Anh, để hiểu khách và chọn đúng.
+- Biết rằng người chơi ở màn bắt đầu hoặc đang chơi, khi chọn VN hoặc ENG, thì toàn bộ chữ trong game đổi sang ngôn ngữ đó ngay, tiến độ giữ nguyên.
+- Biết rằng người chơi đã chọn ngôn ngữ, khi mở lại game, thì game dùng ngôn ngữ đã chọn lần trước; lần đầu mặc định VN.
 

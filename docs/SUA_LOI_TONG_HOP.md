@@ -63,3 +63,27 @@ Màn tổng kết sau khách thứ 3 (US09) thêm một khung "Góp ý cho tiệ
 - Đặt cô thợ đứng cạnh bàn máy may, khoảng cách từ mép ảnh cô tới mép bàn khoảng 10px.
 - Kiểm tra trên cả máy tính và điện thoại (≤ 480px): khi nền co giãn, cô thợ vẫn chạm sàn và giữ khoảng cách với bàn (đặt vị trí theo tỉ lệ của nền, không theo px cố định của khung trình duyệt).
 - Nếu khách đứng trong tiệm chính cũng bị lơ lửng thì sửa giống vậy và báo lại.
+
+## S09. Chọn ngôn ngữ Tiếng Việt / English
+- Nút chọn ngôn ngữ "VN | ENG" ở màn bắt đầu và ở góc trên trong lúc chơi.
+- Mặc định VN; nhớ lựa chọn của người chơi (localStorage) cho lần mở sau.
+- Tách toàn bộ chữ hiển thị (giao diện, lời kể khách, tên vải, nhãn tiêu chí, câu phản hồi, lời nhận xét, khung góp ý S07) ra hai file vi và en; code chỉ gọi theo khoá.
+- Đổi ngôn ngữ giữa chừng thì chữ trên màn hình đổi ngay, không mất tiến độ đang chơi.
+- Không đổi logic chấm điểm.
+- Bản tiếng Anh: giữ từ riêng "áo dài" (viết "ao dai" kèm chú thích ngắn lần đầu xuất hiện), tên vải dùng tên tiếng Anh thông dụng (satin, brocade, silk, chiffon...).
+- Form góp ý S07: câu hỏi hiển thị theo ngôn ngữ đang chọn, gửi về cùng các ô của form; ô Số liệu ghi thêm ngôn ngữ đã chơi. Giá trị ô Nhóm tuổi vẫn gửi đúng chữ tiếng Việt của form.
+
+## S10. Áo khi thử đổi theo kiểu tay, cổ, độ dài tà (ghép lớp)
+- Đầu vào: 18 ảnh trong game/assets/lop_ao/ (9 ảnh mỗi khách văn phòng và cô dâu, tên file theo docs/PROMPT_GEMINI_LOP_AO.md). Mỗi ảnh là ảnh khách mặc áo trắng như khach_*_aodai.png nhưng chỉ đổi một phần (tay, cổ hoặc tà).
+- Viết tool tools/tach_lop_ao.py (chạy một lần, ra file PNG trong suốt ở assets/trong/lop/):
+  1. Tách nền trắng như tools/tach_nen.py.
+  2. Căn ảnh mới khớp ảnh gốc (dịch và co giãn nhẹ theo khuôn mặt, giày nếu Gemini làm lệch vài px).
+  3. Chỉ lấy phần khác biệt trong vùng của phần đó: vùng tay (hai cánh tay), vùng cổ (cổ đến vai), vùng tà (từ hông xuống mép tà và ống quần). Bên ngoài vùng giữ ảnh gốc, để Gemini có vẽ lệch chỗ khác cũng không ảnh hưởng.
+  4. Mỗi lớp xuất kèm mask vùng áo của lớp đó (để tô màu vải và hoạ tiết như mask ao_*.png hiện nay), và phần da hoặc quần lộ ra không bị tô màu.
+- Thử áo (game.js) và Chụp ảnh (chupanh.js): ghép ảnh gốc + lớp tay + lớp cổ + lớp tà theo lựa chọn; lựa chọn trùng ảnh gốc (tay dài, cổ cao truyền thống, tà dài qua gối) thì không ghép lớp. Màu vải, hoạ tiết, độ bóng tô lên mask đã ghép như hiện nay.
+- Bỏ đoạn vẽ đè cổ áo bằng path (CO_ANH, coAo trong chupanh.js) khi đã có lớp cổ.
+- Độ ôm không đổi hình; vẫn thể hiện ở bản phác thảo và lời nhận xét.
+- Khách học sinh giữ nguyên (kiểu cố định).
+- Nếu thiếu ảnh của một kiểu thì dùng ảnh gốc cho phần đó và báo lại kiểu nào thiếu.
+- Kiểm: thử đủ 4 tay × 5 cổ × 3 tà cho mỗi khách (60 tổ hợp, chụp vài tổ hợp gửi lại), không có vệt viền trắng quanh lớp, ảnh Chụp ảnh giống màn thử áo.
+- Không đổi logic chấm điểm.

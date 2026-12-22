@@ -743,24 +743,30 @@
     var maskSrc = k.anhAoDai.replace("khach_", "ao_").replace("_aodai", "");
     var mx = '<rect width="864" height="1152" mask="url(#m' + id + ')" ';
     var out = '<svg class="nv phai thu-ao" viewBox="0 0 864 1152" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>' +
-      '<mask id="m' + id + '" style="mask-type:alpha"><image href="' + maskSrc + '" width="864" height="1152"/></mask>' +
-      '<mask id="q' + id + '" style="mask-type:alpha"><image href="' + maskSrc.replace("/ao_", "/quan_") + '" width="864" height="1152"/></mask>' +
+      '<mask id="m' + id + '" style="mask-type:alpha"><image class="anh-ao" href="' + maskSrc + '" width="864" height="1152"/></mask>' +
+      '<mask id="q' + id + '" style="mask-type:alpha"><image class="anh-quan" href="' + maskSrc.replace("/ao_", "/quan_") + '" width="864" height="1152"/></mask>' +
       '<linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="0.2"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       hoaDefs(id, mauHoa, 2.4) + '</defs>' +
-      '<image href="' + k.anhAoDai + '" width="864" height="1152"/>' +
+      '<image class="anh-khach" href="' + k.anhAoDai + '" width="864" height="1152"/>' +
       mx + 'fill="' + hex + '" opacity="' + (vai.day === "mỏng" ? 0.85 : 1) + '" style="mix-blend-mode:multiply"/>' +
       '<rect width="864" height="1152" mask="url(#q' + id + ')" fill="' + hex + '" opacity="' + (vai.day === "mỏng" ? 0.85 : 1) + '" style="mix-blend-mode:multiply"/>'; // quần cùng màu áo, luôn trơn
     if (don.hoaTiet === "hoa-nhi") out += mx + 'fill="url(#hn' + id + ')"/>';
     if (don.hoaTiet === "hoa-lon") out += mx + 'fill="url(#hl' + id + ')"/>';
     if (don.hoaTiet === "ren") out += mx + 'fill="url(#rn' + id + ')"/>';
     if (vai.bong === "bóng") out += mx + 'fill="url(#g' + id + ')" style="mix-blend-mode:soft-light"/>';
-    var co = coAo(k.id, don.co); // cổ không phải cổ cao: vẽ đè lên cổ đứng của ảnh gốc
-    if (co) out += '<defs><clipPath id="cc' + id + '"><rect x="0" y="' + co.cat + '" width="864" height="400"/></clipPath><linearGradient id="cd' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + (co.y0 - 8) + '" x2="0" y2="' + (co.y0 + 6) + '"><stop offset="0" stop-color="' + co.mauDa + '" stop-opacity="0"/><stop offset="1" stop-color="' + co.mauDa + '"/></linearGradient></defs>' +
-      '<path d="' + co.phu + '" fill="' + hex + '" clip-path="url(#cc' + id + ')"/><path d="' + co.da + '" fill="url(#cn' + id + ')"/>' +
-      '<path d="' + co.vien + '" fill="none" stroke="' + hex + '" stroke-width="5" stroke-linecap="round"/><path d="' + co.vien + '" fill="none" stroke="rgba(60,40,30,.55)" stroke-width="1.6" transform="translate(0 2.5)"/>' +
-      '<defs><linearGradient id="cn' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + (co.y0 - 2) + '" x2="0" y2="' + (co.y0 + 34) + '"><stop offset="0" stop-color="' + co.mauToi + '"/><stop offset="1" stop-color="' + co.mauDa + '"/></linearGradient><linearGradient id="cs' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + co.mauToi + '" stop-opacity=".5"/><stop offset=".45" stop-color="' + co.mauToi + '" stop-opacity="0"/></linearGradient></defs>';
-    if (co) out += '<image href="' + maskSrc.replace("/ao_", "/toc_") + '" width="864" height="1152"/>'; // tóc vẽ lại trên cùng
     return out + '</svg>';
+  }
+
+  /* Đặt khách mặc áo lên sân khấu; tay / cổ / tà khác ảnh gốc thì ghép lớp (ghepAo, chupanh.js) rồi mới hiện */
+  function datKhachMacAo(k, don) {
+    sanKhau.insertAdjacentHTML("beforeend", khachMacAo(k, don));
+    var svg = sanKhau.lastElementChild, ghep = ghepAo(k.id, don);
+    if (!ghep) return;
+    svg.style.visibility = "hidden";
+    ghep.then(function (a) {
+      [["khach", a.khach], ["ao", a.mask], ["quan", a.quan]].forEach(function (p) { svg.querySelector(".anh-" + p[0]).setAttribute("href", p[1]); });
+      svg.style.visibility = "";
+    }).catch(function () { svg.style.visibility = ""; });
   }
 
   /* ---- Bước 7: Khách thử áo và chấm điểm (US07) ---- */
@@ -768,7 +774,7 @@
     var k = khach(), don = state.don[state.khachIdx];
     var kq = don.ketQua = chamDiem(k, don);
     canh([], true);
-    sanKhau.insertAdjacentHTML("beforeend", khachMacAo(k, don));
+    datKhachMacAo(k, don);
 
     var hang = k.tieuChi.map(function (t, i) {
       return '<div class="tc-hang" style="animation-delay:' + (0.5 + i * 0.55) + 's"><span class="tc-ten">' + tcT(t) + '</span><span class="sao-hang">' + saoHtml(kq.sao[t]) + '</span><b>' + kq.sao[t] + '/5</b></div>';
@@ -793,7 +799,7 @@
   man[8] = function () {
     var k = khach(), don = state.don[state.khachIdx], kq = don.ketQua, cuoi = state.khachIdx === D.khach.length - 1;
     canh([], true);
-    sanKhau.insertAdjacentHTML("beforeend", khachMacAo(k, don));
+    datKhachMacAo(k, don);
     var loi = T(kq.tong >= 4 ? "ui.haiLong3" : kq.tong >= 3 ? "ui.haiLong2" : "ui.haiLong1");
     var n = el('<section class="the gioi-thieu">' +
       '<h2>' + T("ui.hoanThanh", { vaiTro: khachT(k, "vaiTro"), vaiTroThap: thap(khachT(k, "vaiTro")) }) + '</h2>' +
@@ -808,7 +814,7 @@
     nutChup.onclick = function () { // US08: tải ảnh PNG của áo kèm số sao, không kèm tên khách
       nutChup.disabled = true; tt.textContent = T("ui.dangChup");
       var mau = tim(D.mau, don.mau), vai = tim(D.vai, don.vai);
-      chupAo({ khachId: k.id, mauHex: mau.hex, sangMau: sang(mau.hex) > 0.6, day: vai.day, bong: vai.bong === "bóng", hoa: don.hoaTiet, co: don.co, tong: kq.tong, chuSao: T("ui.anhSao", { n: kq.tong }) })
+      chupAo({ khachId: k.id, mauHex: mau.hex, sangMau: sang(mau.hex) > 0.6, day: vai.day, bong: vai.bong === "bóng", hoa: don.hoaTiet, co: don.co, tay: don.tay, doDaiTa: don.doDaiTa, tong: kq.tong, chuSao: T("ui.anhSao", { n: kq.tong }) })
         .then(function (blob) {
           var ten = "aodai_atelier_ao_" + (state.khachIdx + 1) + ".png", a = document.createElement("a");
           a.href = URL.createObjectURL(blob); a.download = ten; document.body.appendChild(a); a.click();
