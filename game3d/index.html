@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Áo Dài Atelier · Màn thử 3D</title>
+<meta name="description" content="Màn chơi thử 3D của Áo Dài Atelier: may áo dài cưới cho một cô dâu trong tiệm may của bà, chọn vải, màu, hoạ tiết, kiểu cổ, khâu tay mép tà rồi cho khách thử áo.">
+<link rel="stylesheet" href="style3d.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Tiệm may 3D"></canvas>
+<canvas id="lop-khau" aria-hidden="true"></canvas>
+<header id="thanh-tren">
+  <span class="logo">Áo Dài Atelier <small>màn thử 3D</small></span>
+  <span id="tien-do"></span>
+</header>
+<div id="dieu-khien" hidden>
+  <button type="button" id="nut-quat" aria-pressed="false">Quạt gió</button>
+  <button type="button" id="nut-xoay">Xoay một vòng</button>
+  <button type="button" id="nut-can" aria-pressed="false">Xem gần</button>
+</div>
+<main id="bang" aria-live="polite"></main>
+<div id="dang-tai">Đang dựng tiệm may…</div>
+<noscript><p class="loi-js">Trò chơi cần bật JavaScript.</p></noscript>
+<script src="../game/data.js"></script>
+<script src="../game/lang/vi.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js" } }
+</script>
+<script type="module" src="game3d.js"></script>
+<script>
+addEventListener('error', function (e) {
+  var m = document.getElementById('dang-tai');
+  if (m) { m.hidden = false; m.textContent = 'Không chạy được bản 3D trên trình duyệt này: ' + (e.message || 'lỗi không rõ'); }
+});
+</script>
+</body>
+</html>
