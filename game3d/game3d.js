@@ -162,7 +162,7 @@ const cam = { p: new THREE.Vector3(...VIEW.tiem.p), t: new THREE.Vector3(...VIEW
 const KHUNG = {
   toan: { t: () => new THREE.Vector3(0, 0.95, 0), dir: [0.15, 0.07, 1], hw: 0.5, hh: 1.0 },
   gan:  { t: () => new THREE.Vector3(0, 1.24, 0), dir: [0.18, 0.08, 1], hw: 0.32, hh: 0.4 },
-  gau:  { t: () => bride.hemPoint(0.5, 0.06), dir: [0.12, 0.36, 1], hw: 0.3, hh: 0.16 },
+  gau:  { t: () => bride.hemPoint(0.5, 0.05), dir: [0.04, 0.3, 1], hw: 0.14, hh: 0.08 },
 };
 function khungNhin(ten) {
   const k = KHUNG[ten], t = k.t();
@@ -335,7 +335,7 @@ function man3(tab) {
 
 // ---------------- khâu tay ----------------
 const lop = document.getElementById('lop-khau'), g2 = lop.getContext('2d');
-let khau = null;
+let khau = null, lopBan = false;
 function man4() {
   buoc = 3; tienDo(3); hienDieuKhien(false); quat = 0; nutQuat.setAttribute('aria-pressed', 'false');
   nutCan.setAttribute('aria-pressed', 'false');
@@ -356,12 +356,12 @@ function batDauKhau() {
   const n = D.khauTay.soDiem, cfg = D.khauTay;
   bride.resetCloth(90);   // trải tà phẳng lại trước khi khâu
   bride.pause(true); chanTuongTac = true;
-  const fs = []; for (let i = 0; i < n; i++) fs.push(0.14 + 0.72 * i / (n - 1));
+  const fs = []; for (let i = 0; i < n; i++) fs.push(0.24 + 0.52 * i / (n - 1));
   khau = { fs, t0: Infinity, i: 0, mui: [], n, cfg };
   // chỉ bắt đầu tính nhịp khi máy quay đã dừng hẳn ở gấu tà
   const cho = () => { if (!khau) return; if (cam.fly) return requestAnimationFrame(cho); khau.t0 = performance.now() + 700; };
   cho();
-  lop.classList.add('bat');
+  lop.classList.add('bat'); lop.style.visibility = 'visible';
 }
 function diemManHinh(f, up) {
   const v = bride.hemPoint(f, up).project(camera);
@@ -379,12 +379,14 @@ function ghiMui(x, y, now) {
   const p = diemManHinh(k.fs[i], 0.03);
   const q = i + 1 < k.n ? diemManHinh(k.fs[i + 1], 0.03) : diemManHinh(k.fs[i - 1], 0.03);
   const buocPx = Math.hypot(q.x - p.x, q.y - p.y) || 40;
-  const lech = Math.hypot(x - p.x, y - p.y) / buocPx;   // so với khoảng cách hai mũi
-  const sViTri = lech <= 0.08 ? 1 : lech >= 0.45 ? 0 : 1 - (lech - 0.08) / 0.37;
+  // vùng chạm vừa ngón tay: trọn điểm trong khoảng 1/3 khoảng cách hai mũi (ít nhất 14 px), hết điểm khi lệch cả một mũi
+  const lechPx = Math.hypot(x - p.x, y - p.y);
+  const tot = Math.max(14, 0.33 * buocPx), hong = Math.max(44, 1.0 * buocPx);
+  const sViTri = lechPx <= tot ? 1 : lechPx >= hong ? 0 : 1 - (lechPx - tot) / (hong - tot);
   const dt = Math.abs(now - ly);
   const sNhip = dt <= cfg.nhipDatMs ? 1 : dt >= cfg.nhipLechMs ? 0 : 1 - (dt - cfg.nhipDatMs) / (cfg.nhipLechMs - cfg.nhipDatMs);
   // độ lệch của mũi trên vải (mét) để vẽ lên áo
-  const mpp = 0.72 * 0.45 / (k.n - 1) / buocPx;   // mét trên mỗi px, xấp xỉ
+  const mpp = 0.52 * 0.45 / (k.n - 1) / buocPx;   // mét trên mỗi px, xấp xỉ
   k.mui.push({ f: k.fs[i], x, y, ex: (x - p.x) * mpp, ey: -(y - p.y) * mpp, diem: cfg.trongSoViTri * sViTri + (1 - cfg.trongSoViTri) * sNhip, truot: false });
   k.i++;
   capNhatKhau();
@@ -397,7 +399,7 @@ function capNhatKhau() {
   don.mui = k.mui.map((m) => ({ f: m.f, ex: m.truot ? 0 : m.ex, ey: m.truot ? -0.01 : m.ey, ok: m.diem >= 0.5 }));
   lop.classList.remove('bat');
   setTimeout(() => {
-    khau = null; g2.clearRect(0, 0, lop.width, lop.height);
+    khau = null; lopBan = true;
     bride.pause(false); chanTuongTac = false; apAo();
     const nx = diem >= D.khauTay.nguongCong ? 'Đường khâu đều, mép tà sẽ rủ mềm.' : diem < D.khauTay.nguongTru ? 'Nhiều mũi lệch, mép tà dễ gợn.' : 'Đường khâu tạm ổn.';
     hien(`<h2>Khâu xong</h2><p>Điểm khâu tay: <b>${diem}/100</b>. ${nx}</p>
@@ -421,14 +423,18 @@ function veKhau(now) {
   g2.setLineDash([6, 6]); g2.strokeStyle = 'rgba(255,255,255,.75)'; g2.lineWidth = 2;
   g2.beginPath(); pts.forEach((p, i) => (i ? g2.lineTo(p.x, p.y) : g2.moveTo(p.x, p.y))); g2.stroke(); g2.setLineDash([]);
   pts.forEach((p, i) => {
-    g2.beginPath(); g2.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    g2.beginPath(); g2.arc(p.x, p.y, layout.hep ? 9 : 7, 0, Math.PI * 2);
     g2.fillStyle = i < k.i ? 'rgba(255,255,255,.35)' : '#fff'; g2.fill();
     g2.strokeStyle = 'rgba(60,30,10,.6)'; g2.lineWidth = 1.5; g2.stroke();
   });
   // các mũi đã khâu
+  // mũi khâu thẳng, chạy dọc theo mép gấu
   g2.strokeStyle = '#F4D88E'; g2.lineWidth = 3; g2.lineCap = 'round';
+  const huong = pts.length > 1 ? Math.atan2(pts[pts.length - 1].y - pts[0].y, pts[pts.length - 1].x - pts[0].x) : 0;
+  const dai = pts.length > 1 ? Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) * 0.32 : 10;
+  const cx = Math.cos(huong) * dai, cy = Math.sin(huong) * dai;
   for (const m of k.mui) {
-    g2.beginPath(); g2.moveTo(m.x - 9, m.y + 5); g2.lineTo(m.x + 9, m.y - 5); g2.stroke();
+    g2.beginPath(); g2.moveTo(m.x - cx, m.y - cy); g2.lineTo(m.x + cx, m.y + cy); g2.stroke();
     if (m.truot) { g2.fillStyle = '#ffb3a7'; g2.font = '600 13px system-ui'; g2.fillText('trượt', m.x - 14, m.y + 22); }
   }
   // vòng thu nhỏ quanh các chấm đang tới
@@ -436,7 +442,7 @@ function veKhau(now) {
     const hien0 = k.t0 + i * cfg.nhipMs, ly = hien0 + cfg.vongMs;
     if (now < hien0) continue;
     const a = Math.max(0, (ly - now) / cfg.vongMs);
-    const p = pts[i], R = 6 + 46 * a;
+    const p = pts[i], R = (layout.hep ? 9 : 7) + 50 * a;
     g2.beginPath(); g2.arc(p.x, p.y, R, 0, Math.PI * 2);
     g2.strokeStyle = i === k.i ? '#D9A848' : 'rgba(217,168,72,.45)'; g2.lineWidth = i === k.i ? 4 : 2; g2.stroke();
   }
@@ -511,7 +517,8 @@ renderer.setAnimationLoop(() => {
   camera.position.set(cam.p.x + dao, cam.p.y, cam.p.z);
   camera.lookAt(cam.t);
   renderer.render(scene, camera);
-  if (khau) veKhau(performance.now());
+  if (khau) { veKhau(performance.now()); lopBan = true; }
+  else if (lopBan) { lop.width = lop.width; lop.style.visibility = 'hidden'; lopBan = false; }   // xoá hẳn lớp khâu
   // máy yếu: hạ độ phân giải một lần
   if (!haCap && t > 2) {
     fpsAcc += dt; fpsN++;

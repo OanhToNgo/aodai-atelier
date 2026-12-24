@@ -796,7 +796,7 @@ export function buildBride(THREE, opts = {}) {
     for (const m of st) {
       const x = m.f * TW + m.ex * pxu, y = TH - (0.03 + m.ey) * pxv;
       g.strokeStyle = m.ok ? P.embL : '#f3e7da';
-      g.beginPath(); g.moveTo(x - 7, y + 5); g.lineTo(x + 7, y - 5); g.stroke();
+      g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.stroke();
     }
     g.restore();
   }
